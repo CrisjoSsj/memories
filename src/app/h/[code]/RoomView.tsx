@@ -1,10 +1,11 @@
 "use client";
 
-import { QRCodeSVG } from "qrcode.react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Centered } from "@/components/Centered";
+import { HostMessageList } from "@/components/HostMessageList";
+import { HostShare } from "@/components/HostShare";
 import { closeRoom, listMessages } from "@/lib/rooms";
 import { ensureUserId, supabase } from "@/lib/supabase";
 import { templateFor } from "@/lib/templates";
@@ -21,7 +22,6 @@ export default function HostPage() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [hasCopied, setHasCopied] = useState(false);
 
   const room = state.status === "ready" ? state.room : null;
   const isHost = room !== null && room.owner_id === userId;
@@ -92,11 +92,6 @@ export default function HostPage() {
     }
   }
 
-  async function handleCopy() {
-    await navigator.clipboard.writeText(shareUrl);
-    setHasCopied(true);
-  }
-
   if (room.status === "closed") {
     return (
       <Centered title="The film is ready">
@@ -110,115 +105,88 @@ export default function HostPage() {
     );
   }
 
+  const count = messages.length;
+
   return (
     <main style={themeStyle(template)} className="flex-1 bg-paper text-ink">
-      <div className="mx-auto grid max-w-5xl gap-10 px-5 py-10 md:grid-cols-[1fr_1.1fr] md:py-16">
-        <section className="flex flex-col gap-6">
-          <div>
-            <p className="text-sm font-medium text-accent">
-              {template.label} room · you&apos;re the host
+      <div className="md:mx-auto md:grid md:max-w-6xl md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-6 md:py-10">
+        <header className="relative h-[40vh] min-h-72 overflow-hidden md:sticky md:top-10 md:h-[calc(100dvh-5rem)] md:rounded-[2rem]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static occasion photo */}
+          <img src={template.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 pb-10 text-white md:p-8">
+            <p className="text-sm font-medium text-white/80">
+              {template.label} · you&apos;re hosting
             </p>
-            <h1 className="mt-2 font-serif text-5xl leading-tight">
+            <h1 className="font-serif text-[2.6rem] leading-[1.05] md:text-6xl">
               {template.titleLine(room.honoree)}
             </h1>
           </div>
-          <div className="w-fit rounded-3xl bg-white p-5 shadow-xl">
-            <QRCodeSVG
-              value={shareUrl}
-              size={220}
-              fgColor={template.colors.film}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold">Send this link to everyone</p>
-            <div className="flex gap-2">
-              <input
-                readOnly
-                value={shareUrl}
-                aria-label="Share link"
-                className="min-h-12 flex-1 truncate rounded-xl border-2 border-ink/15 bg-white/70 px-3"
-              />
-              <button
-                onClick={handleCopy}
-                className="min-h-12 rounded-xl bg-ink px-4 font-semibold text-paper"
-              >
-                {hasCopied ? "Copied" : "Copy"}
-              </button>
-            </div>
-          </div>
-        </section>
+        </header>
 
-        <section className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-serif text-3xl">Arriving now</h2>
-            <p
-              className="text-lg font-semibold tabular-nums"
-              aria-live="polite"
-            >
-              {messages.length} {messages.length === 1 ? "message" : "messages"}
-            </p>
-          </div>
-          <ul className="flex max-h-[46vh] flex-col gap-2 overflow-y-auto">
-            {messages.length === 0 && (
-              <li className="rounded-2xl border-2 border-dashed border-ink/15 p-6 text-center opacity-70">
-                Messages appear here the moment someone sends one.
-              </li>
-            )}
-            {[...messages].reverse().map((m) => (
-              <li
-                key={m.id}
-                className="anim-rise rounded-2xl bg-white/80 p-4 shadow-sm"
-              >
-                <p className="font-semibold">
-                  {m.author_name}
-                  {m.photo_path ? " · 📷" : ""}
-                </p>
-                <p className="line-clamp-2 opacity-80">{m.body}</p>
-              </li>
-            ))}
-          </ul>
+        <div className="relative -mt-6 flex flex-col gap-8 rounded-t-[1.75rem] bg-paper px-5 pb-40 pt-7 md:mt-0 md:rounded-none md:px-0 md:pb-10 md:pt-0">
+          <HostShare
+            shareUrl={shareUrl}
+            honoree={room.honoree}
+            qrColor={template.colors.film}
+          />
+
+          <section aria-labelledby="arriving" className="flex flex-col gap-3">
+            <div className="flex items-end justify-between">
+              <h2 id="arriving" className="font-serif text-3xl">
+                Arriving now
+              </h2>
+              <p aria-live="polite" className="flex items-baseline gap-1.5">
+                <span key={count} className="anim-rise inline-block text-3xl font-semibold tabular-nums text-accent">
+                  {count}
+                </span>
+                <span className="text-sm opacity-70">
+                  {count === 1 ? "message" : "messages"}
+                </span>
+              </p>
+            </div>
+            <HostMessageList messages={messages} />
+          </section>
 
           {error && (
-            <p
-              role="alert"
-              className="rounded-xl bg-red-50 px-4 py-3 text-red-800"
-            >
+            <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-red-800">
               {error}
             </p>
           )}
+        </div>
+      </div>
 
-          {isConfirming ? (
-            <div className="flex flex-col gap-3 rounded-2xl bg-film p-5 text-glow">
-              <p>
-                Closing locks the link. Nobody else can add a message after
-                this.
-              </p>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleClose}
-                  disabled={isClosing}
-                  className="min-h-12 flex-1 rounded-full bg-accent font-semibold text-white disabled:opacity-50"
-                >
-                  {isClosing ? "Rolling the film…" : "Close and premiere"}
-                </button>
-                <button
-                  onClick={() => setIsConfirming(false)}
-                  className="min-h-12 rounded-full px-5 underline"
-                >
-                  Not yet
-                </button>
-              </div>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-paper/90 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mx-auto md:max-w-6xl md:border-0 md:bg-transparent md:px-6 md:pb-10 md:backdrop-blur-none">
+        {isConfirming ? (
+          <div className="flex flex-col gap-3 rounded-3xl bg-film p-4 text-glow md:ml-auto md:max-w-[calc(50%-1.25rem)]">
+            <p className="text-[15px] leading-snug">
+              Closing locks the link. Nobody else can add a message after this.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={handleClose}
+                disabled={isClosing}
+                className="min-h-12 flex-1 rounded-full bg-accent font-semibold text-white disabled:opacity-50"
+              >
+                {isClosing ? "Rolling the film…" : "Close and premiere"}
+              </button>
+              <button
+                onClick={() => setIsConfirming(false)}
+                className="min-h-12 rounded-full px-5 font-medium underline"
+              >
+                Not yet
+              </button>
             </div>
-          ) : (
-            <button
-              onClick={() => setIsConfirming(true)}
-              disabled={messages.length === 0}
-              className="min-h-14 rounded-full bg-ink text-lg font-semibold text-paper shadow-lg disabled:opacity-40"
-            >
-              Close the room and premiere
-            </button>
-          )}
-        </section>
+          </div>
+        ) : (
+          <button
+            onClick={() => setIsConfirming(true)}
+            disabled={count === 0}
+            className="flex min-h-14 w-full items-center justify-center rounded-full bg-ink text-lg font-semibold text-paper shadow-[0_12px_30px_rgba(0,0,0,0.25)] transition active:scale-[0.99] disabled:opacity-40 md:ml-auto md:max-w-[calc(50%-1.25rem)]"
+          >
+            {count === 0 ? "Waiting for the first message" : "Close the room and premiere"}
+          </button>
+        )}
       </div>
     </main>
   );

@@ -113,6 +113,7 @@ export function Premiere({
         <Poster
           title={template.titleLine(room.honoree)}
           count={messages.length}
+          photo={template.photo}
           onPlay={play}
         />
       )}
@@ -127,6 +128,7 @@ export function Premiere({
             <TitleScene
               template={template.titleLine(room.honoree)}
               label={template.label}
+              photo={template.photo}
             />
           )}
           {scene.kind === "message" && <MessageScene message={scene.message} />}

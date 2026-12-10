@@ -1,47 +1,85 @@
+import type { CSSProperties } from "react";
 import { photoUrl } from "@/lib/supabase";
 import type { Message } from "@/lib/types";
+
+function OccasionBackdrop({ photo }: { photo: string }) {
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static occasion photo, animated full-bleed */}
+      <img
+        src={photo}
+        alt=""
+        className="anim-kenburns absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0.85)_75%)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/60" />
+    </>
+  );
+}
 
 export function Poster({
   title,
   count,
+  photo,
   onPlay,
 }: {
   title: string;
   count: number;
+  photo: string;
   onPlay: () => void;
 }) {
   return (
-    <div className="relative z-40 flex flex-1 flex-col items-center justify-center gap-8 px-6 text-center">
-      <p className="anim-fade text-sm font-medium uppercase tracking-[0.3em] text-accent">
-        A Memories premiere
-      </p>
-      <h1 className="anim-rise max-w-3xl font-serif text-5xl italic leading-tight sm:text-7xl">
-        {title}
-      </h1>
-      <p className="anim-fade text-lg opacity-80">
-        {count} {count === 1 ? "message" : "messages"} from the people who love
-        them
-      </p>
-      <button
-        onClick={onPlay}
-        className="min-h-14 rounded-full bg-accent px-8 text-lg font-semibold text-white shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition hover:scale-[1.03]"
-      >
-        ▶ Play the premiere
-      </button>
-      <p className="text-sm opacity-60">Turn your sound on.</p>
+    <div
+      style={{ "--scene-ms": "20000ms" } as CSSProperties}
+      className="absolute inset-0 z-40 overflow-hidden"
+    >
+      <OccasionBackdrop photo={photo} />
+      <div className="relative flex h-full flex-col items-center justify-end gap-6 px-6 pb-[max(12vh,env(safe-area-inset-bottom))] text-center sm:justify-center sm:pb-0">
+        <p className="anim-fade text-xs font-semibold uppercase tracking-[0.3em] text-glow/80">
+          Tonight&apos;s premiere
+        </p>
+        <h1 className="anim-rise max-w-3xl font-serif text-5xl italic leading-[1.05] text-white sm:text-7xl">
+          {title}
+        </h1>
+        <p className="anim-fade text-base text-white/75 sm:text-lg">
+          {count} {count === 1 ? "message" : "messages"} from the people who love
+          them
+        </p>
+        <button
+          onClick={onPlay}
+          className="mt-2 flex min-h-16 w-full max-w-xs items-center justify-center gap-3 rounded-full bg-white text-lg font-semibold text-black shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition motion-safe:hover:scale-[1.03] focus-visible:outline-white"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z" />
+          </svg>
+          Play the premiere
+        </button>
+        <p className="text-sm text-white/60">Turn your sound on.</p>
+      </div>
     </div>
   );
 }
 
-export function TitleScene({ template, label }: { template: string; label: string }) {
+export function TitleScene({
+  template,
+  label,
+  photo,
+}: {
+  template: string;
+  label: string;
+  photo: string;
+}) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="anim-fade text-sm uppercase tracking-[0.35em] text-accent">
-        {label}
-      </p>
-      <h2 className="anim-rise max-w-4xl font-serif text-6xl italic leading-tight sm:text-8xl">
-        {template}
-      </h2>
+    <div className="relative h-full overflow-hidden">
+      <OccasionBackdrop photo={photo} />
+      <div className="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="anim-fade text-xs font-semibold uppercase tracking-[0.35em] text-glow/80">
+          {label}
+        </p>
+        <h2 className="anim-rise max-w-4xl font-serif text-6xl italic leading-[1.05] text-white sm:text-8xl">
+          {template}
+        </h2>
+      </div>
     </div>
   );
 }
