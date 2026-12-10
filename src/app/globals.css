@@ -213,3 +213,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .leader-sweep, .leader-flicker { animation: none; }
 }
+
+@keyframes segment-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}

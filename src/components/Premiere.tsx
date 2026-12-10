@@ -24,6 +24,7 @@ import {
   Poster,
   TitleScene,
 } from "./PremiereScenes";
+import { PlayerControls } from "./PlayerControls";
 import { PremiereShareButton } from "./PremiereShareButton";
 
 const TITLE_MS = 5000;
@@ -150,8 +151,20 @@ export function Premiere({
     }
   }
 
+  const goTo = useCallback(
+    (index: number) => {
+      setSceneIndex(Math.max(0, Math.min(index, scenes.length - 1)));
+    },
+    [scenes.length],
+  );
+
+  function exit() {
+    stopMusic();
+    setSceneIndex(0);
+    setPhase("poster");
+  }
+
   const isPaused = phase === "paused";
-  const progress = ((sceneIndex + 1) / scenes.length) * 100;
   const filmPath = `/p/${room.code}`;
 
   return (
@@ -228,34 +241,14 @@ export function Premiere({
       )}
 
       {(phase === "playing" || isPaused) && (
-        <div className="group absolute inset-x-0 bottom-[7vh] z-40 flex flex-col gap-2 px-4 pb-3">
-          <div className="flex justify-center gap-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-            <button
-              onClick={togglePause}
-              className="min-h-11 rounded-full bg-black/60 px-5 text-sm font-semibold backdrop-blur"
-            >
-              {isPaused ? t.premiere.resume : t.premiere.pause}
-            </button>
-            <button
-              onClick={play}
-              className="min-h-11 rounded-full bg-black/60 px-5 text-sm font-semibold backdrop-blur"
-            >
-              {t.premiere.replay}
-            </button>
-          </div>
-          <div
-            className="h-1 w-full overflow-hidden rounded-full bg-glow/15"
-            aria-hidden="true"
-          >
-            <div
-              className="h-full bg-accent"
-              style={{
-                width: `${progress}%`,
-                transition: isPaused ? "none" : `width ${scene.ms}ms linear`,
-              }}
-            />
-          </div>
-        </div>
+        <PlayerControls
+          sceneMs={scenes.map((s) => s.ms)}
+          sceneIndex={sceneIndex}
+          isPaused={isPaused}
+          onToggle={togglePause}
+          onSeek={goTo}
+          onExit={exit}
+        />
       )}
     </main>
   );
