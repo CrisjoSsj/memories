@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CreateCoverPicker } from "@/components/CreateCoverPicker";
 import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
 import { HostAuthSheet } from "@/components/HostAuthSheet";
 import { signOut, useHostSession } from "@/lib/auth";
+import { shrinkPhoto } from "@/lib/image";
 import { createRoom } from "@/lib/rooms";
 import { OCCASIONS, templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
@@ -19,6 +21,11 @@ export default function CreateRoomPage() {
   const [honoree, setHonoree] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cover, setCover] = useState<File | null>(null);
+  const coverUrl = useMemo(() => (cover ? URL.createObjectURL(cover) : null), [cover]);
+  useEffect(() => () => {
+    if (coverUrl) URL.revokeObjectURL(coverUrl);
+  }, [coverUrl]);
   const session = useHostSession();
   const template = templateFor(occasion);
 
@@ -26,7 +33,8 @@ export default function CreateRoomPage() {
     setIsCreating(true);
     setError(null);
     try {
-      const room = await createRoom(honoree, occasion);
+      const shrunk = cover ? await shrinkPhoto(cover) : null;
+      const room = await createRoom(honoree, occasion, shrunk);
       router.push(`/h/${room.code}`);
     } catch (err) {
       setError(
@@ -41,7 +49,7 @@ export default function CreateRoomPage() {
       style={themeStyle(template)}
       className="relative isolate flex min-h-dvh flex-1 flex-col text-white"
     >
-      <CreatePhotoBackdrop active={occasion} occasions={ALL_OCCASIONS} />
+      <CreatePhotoBackdrop active={occasion} occasions={ALL_OCCASIONS} customSrc={coverUrl} />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
         <header className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 sm:flex-none">
@@ -102,6 +110,8 @@ export default function CreateRoomPage() {
               className="min-h-13 rounded-2xl border border-ink/15 bg-white px-4 text-[17px] outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
             />
           </label>
+
+          <CreateCoverPicker name={honoree} previewUrl={coverUrl} onPick={setCover} />
 
           {error && (
             <p

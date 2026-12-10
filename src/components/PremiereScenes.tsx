@@ -189,14 +189,19 @@ export function MessageScene({
 export function CreditsScene({
   honoree,
   messages,
+  photo,
 }: {
   honoree: string;
   messages: Message[];
+  photo: string;
 }) {
   const names = Array.from(new Set(messages.map((m) => m.author_name)));
   return (
-    <div className="flex h-full justify-center overflow-hidden">
-      <div className="anim-credits flex flex-col items-center gap-10 pt-[60vh] text-center">
+    <div className="relative flex h-full justify-center overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element -- remote cover or static occasion photo */}
+      <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 blur-sm" />
+      <div className="absolute inset-0 bg-black/60" />
+      <div className="anim-credits relative flex flex-col items-center gap-10 pt-[60vh] text-center">
         <div>
           <p className="text-sm uppercase tracking-[0.35em] text-accent">
             Starring

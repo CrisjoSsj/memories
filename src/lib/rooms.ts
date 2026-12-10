@@ -17,12 +17,21 @@ function randomCode(): string {
 export async function createRoom(
   honoree: string,
   occasion: OccasionId,
+  cover: Blob | null = null,
 ): Promise<Room> {
-  await ensureUserId();
+  const userId = await ensureUserId();
+  let coverPath: string | null = null;
+  if (cover) {
+    coverPath = `${userId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await supabase()
+      .storage.from("photos")
+      .upload(coverPath, cover, { contentType: "image/jpeg" });
+    if (error) throw new Error("Their photo didn't upload. Try again or continue without it.");
+  }
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
     const { data, error } = await supabase()
       .from("rooms")
-      .insert({ code: randomCode(), honoree: honoree.trim(), occasion })
+      .insert({ code: randomCode(), honoree: honoree.trim(), occasion, cover_path: coverPath })
       .select()
       .single();
     if (!error) return data as Room;

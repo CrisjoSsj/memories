@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { roomBackdrop } from "@/lib/backdrop";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Centered } from "@/components/Centered";
@@ -119,7 +120,7 @@ export default function HostPage() {
       <div className="md:mx-auto md:grid md:max-w-6xl md:grid-cols-[1fr_1.05fr] md:gap-10 md:px-6 md:py-10">
         <header className="relative h-[40vh] min-h-72 overflow-hidden md:sticky md:top-10 md:h-[calc(100dvh-5rem)] md:rounded-[2rem]">
           {/* eslint-disable-next-line @next/next/no-img-element -- static occasion photo */}
-          <img src={template.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={roomBackdrop(room)} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 pb-10 text-white md:p-8">
             <p className="text-sm font-medium text-white/80">

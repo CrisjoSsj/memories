@@ -5,9 +5,11 @@ type Props = {
   active: OccasionId;
   // Every photo stays mounted so switching occasions cross-fades instead of flashing.
   occasions?: OccasionId[];
+  // The honoree's own photo (local preview or uploaded cover) replaces the stock photo.
+  customSrc?: string | null;
 };
 
-export function CreatePhotoBackdrop({ active, occasions = [active] }: Props) {
+export function CreatePhotoBackdrop({ active, occasions = [active], customSrc = null }: Props) {
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 bg-black">
       {occasions.map((id) => (
@@ -23,6 +25,15 @@ export function CreatePhotoBackdrop({ active, occasions = [active] }: Props) {
           }`}
         />
       ))}
+      {customSrc && (
+        // eslint-disable-next-line @next/next/no-img-element -- blob or remote Supabase URL
+        <img
+          key={customSrc}
+          src={customSrc}
+          alt=""
+          className="anim-fade absolute inset-0 h-full w-full object-cover"
+        />
+      )}
       <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/50 to-black/85" />
     </div>
   );

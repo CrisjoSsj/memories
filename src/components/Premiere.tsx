@@ -10,6 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import { playScore, type Score } from "@/lib/music";
+import { roomBackdrop } from "@/lib/backdrop";
 import { templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import type { Message, Room } from "@/lib/types";
@@ -148,7 +149,7 @@ export function Premiere({
           honoree={room.honoree}
           dedication={DEDICATIONS[room.occasion]}
           authorCount={authorCount}
-          photo={template.photo}
+          photo={roomBackdrop(room)}
           onPlay={play}
           share={<PremiereShareButton path={filmPath} honoree={room.honoree} />}
         />
@@ -164,7 +165,7 @@ export function Premiere({
             <TitleScene
               template={template.titleLine(room.honoree)}
               label={template.label}
-              photo={template.photo}
+              photo={roomBackdrop(room)}
             />
           )}
           {scene.kind === "message" && (
@@ -175,7 +176,7 @@ export function Premiere({
             />
           )}
           {scene.kind === "credits" && (
-            <CreditsScene honoree={room.honoree} messages={messages} />
+            <CreditsScene honoree={room.honoree} messages={messages} photo={roomBackdrop(room)} />
           )}
         </div>
       )}

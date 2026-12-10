@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Centered } from "@/components/Centered";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
+import { roomCoverUrl } from "@/lib/backdrop";
 import { GuestPhotoTile } from "@/components/GuestPhotoTile";
 import { GuestSuccess } from "@/components/GuestSuccess";
 import { GuestVideoTile } from "@/components/GuestVideoTile";
@@ -140,7 +141,7 @@ export default function GuestPage() {
       style={themeStyle(template)}
       className="relative isolate flex min-h-dvh flex-1 flex-col text-white"
     >
-      <CreatePhotoBackdrop active={room.occasion} />
+      <CreatePhotoBackdrop active={room.occasion} customSrc={roomCoverUrl(room)} />
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
         <header className="flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8">
