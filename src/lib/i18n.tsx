@@ -25,6 +25,24 @@ type OccasionCopy = {
 
 const en = {
   language: { label: "Language", en: "English", es: "Español" },
+  landing: {
+    headline: "One film from everyone who loves them.",
+    subcopy:
+      "Share one link. Friends and family send a video, a photo and a few words. You premiere it as a film.",
+    cta: "Make a film",
+    example: "Watch an example",
+    carouselLabel: "Moments people made films for",
+    howTitle: "How it works",
+    steps: [
+      { title: "Open a room", body: "Pick the occasion and share the QR code or link.", hint: "memories.app/r/ana24" },
+      { title: "Everyone sends a moment", body: "Each person records a video or uploads a photo with a message.", hint: "Record a video · Add a photo" },
+      { title: "Premiere the film", body: "Close the room and play the film with music, cuts and credits.", hint: "Close and premiere" },
+    ],
+    startTitle: "Start for free",
+    startBody: "Create your host account. Guests never need one.",
+    credits: "Photos: Unsplash",
+    madeIn: "Made in Manta · Supabase Builder Day",
+  },
   occasions: {
     birthday: {
       label: "Birthday",
@@ -229,6 +247,24 @@ export type Messages = typeof en;
 
 const es: Messages = {
   language: { label: "Idioma", en: "English", es: "Español" },
+  landing: {
+    headline: "Una película con todos los que la quieren.",
+    subcopy:
+      "Comparte un link. Amigos y familia mandan un video, una foto y unas palabras. Tú lo estrenas como película.",
+    cta: "Crear una película",
+    example: "Ver un ejemplo",
+    carouselLabel: "Momentos para los que la gente hizo películas",
+    howTitle: "Cómo funciona",
+    steps: [
+      { title: "Abre una sala", body: "Elige la ocasión y comparte el QR o el link.", hint: "memories.app/r/ana24" },
+      { title: "Cada uno manda su momento", body: "Cada persona graba un video o sube una foto con su mensaje.", hint: "Grabar un video · Agregar foto" },
+      { title: "Estrena la película", body: "Cierra la sala y reproduce la película con música, cortes y créditos.", hint: "Cerrar y estrenar" },
+    ],
+    startTitle: "Empieza gratis",
+    startBody: "Crea tu cuenta de anfitrión. Los invitados no necesitan una.",
+    credits: "Fotos: Unsplash",
+    madeIn: "Hecho en Manta · Supabase Builder Day",
+  },
   occasions: {
     birthday: {
       label: "Cumpleaños",

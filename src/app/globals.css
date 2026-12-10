@@ -166,3 +166,35 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scene-cut::after { animation-duration: 0.01ms; }
 }
+
+/* Landing carousel: two rows drifting in opposite directions. */
+@keyframes landing-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.landing-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.landing-track {
+  animation: landing-drift 40s linear infinite;
+}
+
+.landing-track-reverse {
+  animation-direction: reverse;
+  animation-duration: 46s;
+}
+
+.landing-row:hover .landing-track {
+  animation-play-state: paused;
+}
+
+.landing-auth > * {
+  border-radius: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-track { animation: none; }
+}

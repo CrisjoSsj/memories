@@ -6,7 +6,7 @@ import { CreateCoverPicker } from "@/components/CreateCoverPicker";
 import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
 import { HostAccountMenu } from "@/components/HostAccountMenu";
-import { HostAuthSheet } from "@/components/HostAuthSheet";
+import { LandingPage } from "@/components/LandingPage";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { useHostSession } from "@/lib/auth";
 import { errorKeyOf, type ErrorKey } from "@/lib/errors";
@@ -36,6 +36,10 @@ export default function CreateRoomPage() {
   const template = templateFor(occasion);
   const { t } = useT();
   const copy = t.occasions[occasion];
+
+  if (session.status !== "host") {
+    return <LandingPage isLoadingSession={session.status === "loading"} />;
+  }
 
   async function handleSubmit() {
     setIsCreating(true);
@@ -82,14 +86,6 @@ export default function CreateRoomPage() {
           </div>
         </header>
 
-        {session.status === "loading" && (
-          <div
-            aria-busy="true"
-            className="h-64 rounded-t-[28px] bg-paper/70 backdrop-blur-xl sm:rounded-[28px]"
-          />
-        )}
-        {session.status === "guest" && <HostAuthSheet />}
-        {session.status === "host" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -136,7 +132,6 @@ export default function CreateRoomPage() {
             {isCreating ? t.create.submitting : t.create.submit}
           </button>
         </form>
-        )}
       </div>
     </main>
   );
