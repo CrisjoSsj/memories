@@ -18,6 +18,7 @@ export type Message = {
   author_name: string;
   body: string;
   photo_path: string | null;
+  video_path: string | null;
   created_at: string;
 };
 
