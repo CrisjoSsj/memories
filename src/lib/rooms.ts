@@ -58,29 +58,55 @@ export async function closeRoom(roomId: string): Promise<void> {
   if (error) throw new Error("We couldn't close the room. Please try again.");
 }
 
+const VIDEO_EXTENSIONS: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+};
+
+async function uploadMedia(path: string, file: Blob, contentType: string, failure: string) {
+  const { error } = await supabase()
+    .storage.from("photos")
+    .upload(path, file, { contentType });
+  if (error) throw new Error(failure);
+}
+
 export async function postMessage(input: {
   roomId: string;
   authorName: string;
   body: string;
   photo: Blob | null;
+  video: File | null;
 }): Promise<void> {
   const userId = await ensureUserId();
   let photoPath: string | null = null;
+  let videoPath: string | null = null;
   if (input.photo) {
     photoPath = `${userId}/${crypto.randomUUID()}.jpg`;
-    const { error } = await supabase()
-      .storage.from("photos")
-      .upload(photoPath, input.photo, { contentType: "image/jpeg" });
-    if (error)
-      throw new Error(
-        "Your photo didn't upload. Try again or send without it.",
-      );
+    await uploadMedia(
+      photoPath,
+      input.photo,
+      "image/jpeg",
+      "Your photo didn't upload. Try again or send without it.",
+    );
+  }
+  if (input.video) {
+    const contentType = input.video.type || "video/mp4";
+    const extension = VIDEO_EXTENSIONS[contentType] ?? "mp4";
+    videoPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+    await uploadMedia(
+      videoPath,
+      input.video,
+      contentType,
+      "Your video didn't upload. Check your connection and try again.",
+    );
   }
   const { error } = await supabase().from("messages").insert({
     room_id: input.roomId,
     author_name: input.authorName.trim(),
     body: input.body.trim(),
     photo_path: photoPath,
+    video_path: videoPath,
   });
   if (error)
     throw new Error(

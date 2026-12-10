@@ -146,3 +146,23 @@ body {
   .sheet-rise, .check-pop { animation: none; }
   .check-draw { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Cinematic cut: every scene opens from black. */
+@keyframes scene-cut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.scene-cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  pointer-events: none;
+  animation: scene-cut 0.7s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-cut::after { animation-duration: 0.01ms; }
+}

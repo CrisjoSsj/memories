@@ -6,12 +6,15 @@ const SCHEDULE_AHEAD_S = 0.12;
 const BEATS_PER_BAR = 4;
 const MASTER_VOLUME = 0.32;
 const FADE_S = 1.5;
+// While a guest video speaks, the score drops under it.
+const DUCKED_VOLUME = 0.06;
+const DUCK_RAMP_S = 0.6;
 
 function midiToHz(note: number): number {
   return 440 * Math.pow(2, (note - 69) / 12);
 }
 
-export type Score = { stop: () => void };
+export type Score = { stop: () => void; duck: (isDucked: boolean) => void };
 
 export function playScore(music: Template["music"]): Score {
   const ctx = new AudioContext();
@@ -79,6 +82,12 @@ export function playScore(music: Template["music"]): Score {
   }, LOOKAHEAD_MS);
 
   return {
+    duck(isDucked: boolean) {
+      const target = isDucked ? DUCKED_VOLUME : MASTER_VOLUME;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(target, ctx.currentTime + DUCK_RAMP_S);
+    },
     stop() {
       window.clearInterval(timer);
       master.gain.cancelScheduledValues(ctx.currentTime);

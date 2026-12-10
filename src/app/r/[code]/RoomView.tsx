@@ -7,6 +7,7 @@ import { Centered } from "@/components/Centered";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
 import { GuestPhotoTile } from "@/components/GuestPhotoTile";
 import { GuestSuccess } from "@/components/GuestSuccess";
+import { GuestVideoTile } from "@/components/GuestVideoTile";
 import { shrinkPhoto } from "@/lib/image";
 import { postMessage } from "@/lib/rooms";
 import { templateFor } from "@/lib/templates";
@@ -15,6 +16,8 @@ import { MAX_BODY_LENGTH, MAX_NAME_LENGTH } from "@/lib/types";
 import { useRoom } from "@/lib/useRoom";
 
 const NAME_STORAGE_KEY = "memories:author-name";
+// Supabase free plan caps a single upload at 50 MB.
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 function readSavedName(): string {
   if (typeof window === "undefined") return "";
@@ -39,6 +42,8 @@ export default function GuestPage() {
   const [authorName, setAuthorName] = useState(readSavedName);
   const [body, setBody] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
+  const [video, setVideo] = useState<File | null>(null);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +57,15 @@ export default function GuestPage() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+  const videoUrl = useMemo(
+    () => (video ? URL.createObjectURL(video) : null),
+    [video],
+  );
+  useEffect(() => {
+    return () => {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+    };
+  }, [videoUrl]);
 
   if (state.status === "loading") return <Centered title="Opening the room…" />;
   if (state.status === "error") {
@@ -76,18 +90,34 @@ export default function GuestPage() {
     );
   }
 
+  function pickPhoto(file: File | null) {
+    setPhoto(file);
+    if (file) setVideo(null);
+  }
+
+  function pickVideo(file: File | null) {
+    if (file && file.size > MAX_VIDEO_BYTES) {
+      setError("That video is over 50 MB. Record a shorter clip (about 30 seconds).");
+      return;
+    }
+    setError(null);
+    setVideo(file);
+    if (file) setPhoto(null);
+  }
+
   async function handleSubmit() {
     setIsSending(true);
     setError(null);
     try {
       const shrunk = photo ? await shrinkPhoto(photo) : null;
-      await postMessage({ roomId: room.id, authorName, body, photo: shrunk });
+      await postMessage({ roomId: room.id, authorName, body, photo: shrunk, video });
       saveName(authorName.trim());
       setHasSent(true);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong. Try again.",
       );
+      setIsConfirming(false);
     } finally {
       setIsSending(false);
     }
@@ -96,6 +126,8 @@ export default function GuestPage() {
   function handleSendAnother() {
     setBody("");
     setPhoto(null);
+    setVideo(null);
+    setIsConfirming(false);
     setError(null);
     setHasSent(false);
   }
@@ -131,7 +163,8 @@ export default function GuestPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void handleSubmit();
+              if (isConfirming) void handleSubmit();
+              else setIsConfirming(true);
             }}
             className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px]"
           >
@@ -147,9 +180,14 @@ export default function GuestPage() {
               />
             </label>
 
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">Your video</span>
+              <GuestVideoTile previewUrl={videoUrl} onPick={pickVideo} />
+            </div>
+
             <label className="flex flex-col gap-2">
               <span className="flex items-baseline justify-between text-sm font-semibold">
-                Your message
+                A short note to go with it
                 <span
                   className={`font-normal tabular-nums ${remaining < 20 ? "text-accent" : "text-ink/55"}`}
                   aria-live="polite"
@@ -169,8 +207,8 @@ export default function GuestPage() {
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">A photo</span>
-              <GuestPhotoTile previewUrl={previewUrl} onPick={setPhoto} />
+              <span className="text-sm font-semibold">Or a photo instead</span>
+              <GuestPhotoTile previewUrl={previewUrl} onPick={pickPhoto} />
             </div>
 
             {error && (
@@ -180,13 +218,35 @@ export default function GuestPage() {
             )}
 
             <div className="sticky bottom-0 -mx-5 bg-paper/95 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl sm:rounded-b-[28px]">
-              <button
-                type="submit"
-                disabled={!canSend}
-                className="min-h-14 w-full rounded-full bg-accent text-[19px] font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition active:scale-[0.98] disabled:opacity-45 motion-reduce:transition-none"
-              >
-                {isSending ? "Sending…" : "Send my message"}
-              </button>
+              {isConfirming && (
+                <p className="mb-3 text-center text-[17px] font-semibold" aria-live="polite">
+                  Send to {room.honoree}&apos;s film?
+                </p>
+              )}
+              <div className="flex gap-2">
+                {isConfirming && !isSending && (
+                  <button
+                    type="button"
+                    onClick={() => setIsConfirming(false)}
+                    className="min-h-14 rounded-full border-2 border-ink/20 px-6 text-[17px] font-semibold"
+                  >
+                    Edit
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={!canSend}
+                  className="min-h-14 flex-1 rounded-full bg-accent text-[19px] font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition active:scale-[0.98] disabled:opacity-45 motion-reduce:transition-none"
+                >
+                  {isSending
+                    ? video
+                      ? "Uploading your video…"
+                      : "Sending…"
+                    : isConfirming
+                      ? "Send"
+                      : "Review and send"}
+                </button>
+              </div>
             </div>
           </form>
         )}

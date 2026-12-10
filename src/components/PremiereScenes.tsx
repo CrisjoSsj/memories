@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { photoUrl } from "@/lib/supabase";
 import type { Message } from "@/lib/types";
 
@@ -18,15 +20,19 @@ function OccasionBackdrop({ photo }: { photo: string }) {
 }
 
 export function Poster({
-  title,
-  count,
+  honoree,
+  dedication,
+  authorCount,
   photo,
   onPlay,
+  share,
 }: {
-  title: string;
-  count: number;
+  honoree: string;
+  dedication: string;
+  authorCount: number;
   photo: string;
   onPlay: () => void;
+  share: ReactNode;
 }) {
   return (
     <div
@@ -34,26 +40,28 @@ export function Poster({
       className="absolute inset-0 z-40 overflow-hidden"
     >
       <OccasionBackdrop photo={photo} />
-      <div className="relative flex h-full flex-col items-center justify-end gap-6 px-6 pb-[max(12vh,env(safe-area-inset-bottom))] text-center sm:justify-center sm:pb-0">
-        <p className="anim-fade text-xs font-semibold uppercase tracking-[0.3em] text-glow/80">
-          Tonight&apos;s premiere
-        </p>
+      <div className="relative flex h-full flex-col items-center justify-end gap-5 px-6 pb-[max(12vh,env(safe-area-inset-bottom))] text-center sm:justify-center sm:pb-0">
         <h1 className="anim-rise max-w-3xl font-serif text-5xl italic leading-[1.05] text-white sm:text-7xl">
-          {title}
+          A film for {honoree}
         </h1>
-        <p className="anim-fade text-base text-white/75 sm:text-lg">
-          {count} {count === 1 ? "message" : "messages"} from the people who love
-          them
+        <p className="anim-fade text-lg text-white/85 sm:text-xl">
+          from {authorCount} {authorCount === 1 ? "person" : "people"} who love you
         </p>
-        <button
-          onClick={onPlay}
-          className="mt-2 flex min-h-16 w-full max-w-xs items-center justify-center gap-3 rounded-full bg-white text-lg font-semibold text-black shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition motion-safe:hover:scale-[1.03] focus-visible:outline-white"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z" />
-          </svg>
-          Play the premiere
-        </button>
+        <p className="anim-fade font-serif text-2xl italic text-glow [animation-delay:600ms]">
+          {dedication}
+        </p>
+        <div className="mt-2 flex w-full max-w-xs flex-col gap-3">
+          <button
+            onClick={onPlay}
+            className="flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-white text-lg font-semibold text-black shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition motion-safe:hover:scale-[1.03] focus-visible:outline-white"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z" />
+            </svg>
+            Play the film
+          </button>
+          {share}
+        </div>
         <p className="text-sm text-white/60">Turn your sound on.</p>
       </div>
     </div>
@@ -84,7 +92,60 @@ export function TitleScene({
   );
 }
 
-export function MessageScene({ message }: { message: Message }) {
+function VideoClip({
+  path,
+  isPaused,
+  onEnd,
+}: {
+  path: string;
+  isPaused: boolean;
+  onEnd: () => void;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (isPaused) video.pause();
+    else void video.play().catch(() => undefined);
+  }, [isPaused]);
+  return (
+    <video
+      ref={ref}
+      src={photoUrl(path)}
+      autoPlay
+      playsInline
+      onEnded={onEnd}
+      onError={onEnd}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  );
+}
+
+export function MessageScene({
+  message,
+  isPaused,
+  onVideoEnd,
+}: {
+  message: Message;
+  isPaused: boolean;
+  onVideoEnd: () => void;
+}) {
+  if (message.video_path) {
+    return (
+      <div className="relative h-full bg-black">
+        <VideoClip path={message.video_path} isPaused={isPaused} onEnd={onVideoEnd} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20" />
+        <div className="absolute inset-x-0 bottom-[14vh] flex flex-col gap-2 px-6 sm:px-16">
+          <p className="anim-fade text-2xl font-semibold text-white [animation-delay:400ms]">
+            {message.author_name}
+          </p>
+          <p className="anim-fade max-w-2xl font-serif text-xl italic text-white/85 [animation-delay:900ms]">
+            {message.body}
+          </p>
+        </div>
+      </div>
+    );
+  }
   const hasPhoto = Boolean(message.photo_path);
   return (
     <div className="relative h-full">

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,16 +10,30 @@ import {
   type CSSProperties,
 } from "react";
 import { playScore, type Score } from "@/lib/music";
-import { templateFor } from "@/lib/templates";
+import { templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import type { Message, Room } from "@/lib/types";
-import { CreditsScene, MessageScene, Poster, TitleScene } from "./PremiereScenes";
+import {
+  CreditsScene,
+  MessageScene,
+  Poster,
+  TitleScene,
+} from "./PremiereScenes";
+import { PremiereShareButton } from "./PremiereShareButton";
 
 const TITLE_MS = 5000;
 const CREDITS_MS = 9000;
 const MESSAGE_BASE_MS = 4500;
 const MESSAGE_MS_PER_CHAR = 25;
 const MESSAGE_MAX_MS = 9000;
+// A video scene ends when the clip ends; this cap keeps a long clip from stalling the film.
+const VIDEO_MAX_MS = 30000;
+
+const DEDICATIONS: Record<OccasionId, string> = {
+  birthday: "Happy birthday.",
+  wedding: "Here's to the two of you.",
+  farewell: "Wherever you go next.",
+};
 
 type Scene =
   | { kind: "title"; ms: number }
@@ -27,16 +42,21 @@ type Scene =
 
 type Phase = "poster" | "playing" | "paused" | "ended";
 
+function messageMs(message: Message): number {
+  if (message.video_path) return VIDEO_MAX_MS;
+  return Math.min(
+    MESSAGE_BASE_MS + message.body.length * MESSAGE_MS_PER_CHAR,
+    MESSAGE_MAX_MS,
+  );
+}
+
 function buildScenes(messages: Message[]): Scene[] {
   return [
     { kind: "title", ms: TITLE_MS },
     ...messages.map((message) => ({
       kind: "message" as const,
       message,
-      ms: Math.min(
-        MESSAGE_BASE_MS + message.body.length * MESSAGE_MS_PER_CHAR,
-        MESSAGE_MAX_MS,
-      ),
+      ms: messageMs(message),
     })),
     { kind: "credits", ms: CREDITS_MS },
   ];
@@ -51,34 +71,48 @@ export function Premiere({
 }) {
   const template = templateFor(room.occasion);
   const scenes = useMemo(() => buildScenes(messages), [messages]);
+  const authorCount = useMemo(
+    () => new Set(messages.map((m) => m.author_name.trim().toLowerCase())).size,
+    [messages],
+  );
   const [phase, setPhase] = useState<Phase>("poster");
   const [sceneIndex, setSceneIndex] = useState(0);
   const scoreRef = useRef<Score | null>(null);
+
+  const stopMusic = useCallback(() => {
+    scoreRef.current?.stop();
+    scoreRef.current = null;
+  }, []);
 
   function startMusic() {
     scoreRef.current?.stop();
     scoreRef.current = playScore(template.music);
   }
 
-  function stopMusic() {
-    scoreRef.current?.stop();
-    scoreRef.current = null;
-  }
+  useEffect(() => stopMusic, [stopMusic]);
 
-  useEffect(() => stopMusic, []);
+  const advance = useCallback(() => {
+    setSceneIndex((index) => {
+      if (index + 1 < scenes.length) return index + 1;
+      stopMusic();
+      setPhase("ended");
+      return index;
+    });
+  }, [scenes.length, stopMusic]);
+
+  const scene = scenes[sceneIndex];
+  const isVideoScene =
+    scene.kind === "message" && Boolean(scene.message.video_path);
 
   useEffect(() => {
     if (phase !== "playing") return;
-    const timer = window.setTimeout(() => {
-      if (sceneIndex + 1 < scenes.length) {
-        setSceneIndex(sceneIndex + 1);
-      } else {
-        stopMusic();
-        setPhase("ended");
-      }
-    }, scenes[sceneIndex].ms);
+    const timer = window.setTimeout(advance, scene.ms);
     return () => window.clearTimeout(timer);
-  }, [phase, sceneIndex, scenes]);
+  }, [phase, sceneIndex, scene.ms, advance]);
+
+  useEffect(() => {
+    scoreRef.current?.duck(phase === "playing" && isVideoScene);
+  }, [phase, isVideoScene, sceneIndex]);
 
   function play() {
     setSceneIndex(0);
@@ -96,9 +130,9 @@ export function Premiere({
     }
   }
 
-  const scene = scenes[sceneIndex];
   const isPaused = phase === "paused";
   const progress = ((sceneIndex + 1) / scenes.length) * 100;
+  const filmPath = `/p/${room.code}`;
 
   return (
     <main
@@ -111,10 +145,12 @@ export function Premiere({
 
       {phase === "poster" && (
         <Poster
-          title={template.titleLine(room.honoree)}
-          count={messages.length}
+          honoree={room.honoree}
+          dedication={DEDICATIONS[room.occasion]}
+          authorCount={authorCount}
           photo={template.photo}
           onPlay={play}
+          share={<PremiereShareButton path={filmPath} honoree={room.honoree} />}
         />
       )}
 
@@ -122,7 +158,7 @@ export function Premiere({
         <div
           key={sceneIndex}
           style={{ "--scene-ms": `${scene.ms}ms` } as CSSProperties}
-          className={`absolute inset-0 z-10 ${isPaused ? "[&_*]:[animation-play-state:paused]" : ""}`}
+          className={`scene-cut absolute inset-0 z-10 ${isPaused ? "[&_*]:[animation-play-state:paused]" : ""}`}
         >
           {scene.kind === "title" && (
             <TitleScene
@@ -131,7 +167,13 @@ export function Premiere({
               photo={template.photo}
             />
           )}
-          {scene.kind === "message" && <MessageScene message={scene.message} />}
+          {scene.kind === "message" && (
+            <MessageScene
+              message={scene.message}
+              isPaused={isPaused}
+              onVideoEnd={advance}
+            />
+          )}
           {scene.kind === "credits" && (
             <CreditsScene honoree={room.honoree} messages={messages} />
           )}
@@ -141,16 +183,17 @@ export function Premiere({
       {phase === "ended" && (
         <div className="relative z-40 flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
           <p className="anim-rise font-serif text-5xl italic">The end.</p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex w-full max-w-xs flex-col gap-3">
+            <PremiereShareButton path={filmPath} honoree={room.honoree} />
             <button
               onClick={play}
-              className="min-h-12 rounded-full bg-glow px-6 font-semibold text-film"
+              className="min-h-12 rounded-full border-2 border-glow/50 px-6 font-semibold"
             >
               Watch again
             </button>
             <Link
               href="/"
-              className="flex min-h-12 items-center rounded-full border-2 border-glow/50 px-6 font-semibold"
+              className="flex min-h-12 items-center justify-center rounded-full px-6 font-semibold underline underline-offset-4"
             >
               Make one for someone
             </Link>
