@@ -14,6 +14,9 @@ import { roomBackdrop } from "@/lib/backdrop";
 import { useT } from "@/lib/i18n";
 import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
+import { photoUrl } from "@/lib/supabase";
+import { usePreloadMedia } from "@/lib/usePreloadMedia";
+import { FilmLoader } from "./FilmLoader";
 import type { Message, Room } from "@/lib/types";
 import {
   CreditsScene,
@@ -82,6 +85,16 @@ export function Premiere({
     () => new Set(messages.map((m) => m.author_name.trim().toLowerCase())).size,
     [messages],
   );
+  const media = useMemo(() => {
+    const images = [roomBackdrop(room)];
+    const videos: string[] = [];
+    for (const m of messages) {
+      if (m.photo_path) images.push(photoUrl(m.photo_path));
+      if (m.video_path) videos.push(photoUrl(m.video_path));
+    }
+    return { images, videos };
+  }, [room, messages]);
+  const preload = usePreloadMedia(media.images, media.videos);
   const [phase, setPhase] = useState<Phase>("poster");
   const [sceneIndex, setSceneIndex] = useState(0);
   const scoreRef = useRef<Score | null>(null);
@@ -150,7 +163,13 @@ export function Premiere({
       <div className="absolute inset-x-0 top-0 z-30 h-[7vh] bg-black" />
       <div className="absolute inset-x-0 bottom-0 z-30 h-[7vh] bg-black" />
 
-      {phase === "poster" && (
+      {phase === "poster" && !preload.isReady && (
+        <div className="absolute inset-0 z-40">
+          <FilmLoader label={`${t.states.rolling} ${preload.loaded}/${preload.total}`} />
+        </div>
+      )}
+
+      {phase === "poster" && preload.isReady && (
         <Poster
           honoree={room.honoree}
           dedication={copy.dedication}
