@@ -12,6 +12,7 @@ import { createRoom } from "@/lib/rooms";
 import { OCCASIONS, templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import { MAX_HONOREE_LENGTH } from "@/lib/types";
+import { BrandLockup } from "@/components/BrandMark";
 
 const ALL_OCCASIONS = OCCASIONS.map((o) => o.id);
 
@@ -53,7 +54,7 @@ export default function CreateRoomPage() {
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
         <header className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 sm:flex-none">
-          <p className="font-serif text-2xl italic">Memories</p>
+          <BrandLockup size={28} className="text-2xl text-white" />
           <div className="mt-auto pt-16 sm:pt-10">
             <h1
               key={occasion}
