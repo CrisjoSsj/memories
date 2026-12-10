@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { CreateCoverPicker } from "@/components/CreateCoverPicker";
 import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
+import { HostAccountMenu } from "@/components/HostAccountMenu";
 import { HostAuthSheet } from "@/components/HostAuthSheet";
-import { signOut, useHostSession } from "@/lib/auth";
+import { useHostSession } from "@/lib/auth";
 import { shrinkPhoto } from "@/lib/image";
 import { createRoom } from "@/lib/rooms";
 import { OCCASIONS, templateFor, type OccasionId } from "@/lib/templates";
@@ -55,17 +56,13 @@ export default function CreateRoomPage() {
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
         <header className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 sm:flex-none">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex min-h-11 items-center justify-between gap-3">
             <BrandLockup size={28} className="text-2xl text-white" />
-            <Link
-              href="/p/sample"
-              className="flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-current">
-                <path d="M4 2.5v11l9-5.5z" />
-              </svg>
-              Watch an example
-            </Link>
+            {session.status === "host" ? (
+              <HostAccountMenu email={session.email} />
+            ) : (
+              <ExampleLink />
+            )}
           </div>
           <div className="mt-auto pt-16 sm:pt-10">
             <h1
@@ -78,6 +75,14 @@ export default function CreateRoomPage() {
               One film from everyone who loves them. Share a link, everyone adds
               a message and a photo, and it premieres when you close the room.
             </p>
+            {session.status === "host" && (
+              <Link
+                href="/p/sample"
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-white/90 underline decoration-white/40 underline-offset-4 hover:decoration-white"
+              >
+                Watch an example film
+              </Link>
+            )}
           </div>
         </header>
 
@@ -96,18 +101,6 @@ export default function CreateRoomPage() {
           }}
           className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
         >
-          <p className="-mb-1 text-[13px] text-ink/60">
-            Signed in as{" "}
-            <span className="font-semibold text-ink/80">{session.status === "host" ? session.email : ""}</span>
-            {" · "}
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              className="min-h-11 font-semibold text-accent underline underline-offset-2"
-            >
-              Sign out
-            </button>
-          </p>
 
           <CreateOccasionPicker value={occasion} onChange={setOccasion} />
 
@@ -146,5 +139,19 @@ export default function CreateRoomPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function ExampleLink() {
+  return (
+    <Link
+      href="/p/sample"
+      className="flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
+    >
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-current">
+        <path d="M4 2.5v11l9-5.5z" />
+      </svg>
+      Watch an example
+    </Link>
   );
 }

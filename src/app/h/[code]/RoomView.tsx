@@ -122,6 +122,15 @@ export default function HostPage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- static occasion photo */}
           <img src={roomBackdrop(room)} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+          <Link
+            href="/films"
+            className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-black/40 px-4 text-[15px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-black/55"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3L5 8l5 5" />
+            </svg>
+            My films
+          </Link>
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 pb-10 text-white md:p-8">
             <p className="text-sm font-medium text-white/80">
               {template.label} · you&apos;re hosting
