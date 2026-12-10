@@ -7,6 +7,7 @@ export type Room = {
   honoree: string;
   occasion: OccasionId;
   status: "open" | "closed";
+  cover_path: string | null;
   created_at: string;
   closed_at: string | null;
 };
