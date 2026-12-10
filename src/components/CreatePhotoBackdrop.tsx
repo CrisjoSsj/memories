@@ -20,7 +20,7 @@ export function CreatePhotoBackdrop({ active, occasions = [active], customSrc = 
           fill
           sizes="100vw"
           preload={id === active}
-          className={`object-cover transition-opacity duration-700 motion-reduce:transition-none ${
+          className={`scale-110 object-cover transition-opacity lg:blur-2xl duration-700 motion-reduce:transition-none ${
             id === active ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -31,10 +31,10 @@ export function CreatePhotoBackdrop({ active, occasions = [active], customSrc = 
           key={customSrc}
           src={customSrc}
           alt=""
-          className="anim-fade absolute inset-0 h-full w-full object-cover"
+          className="anim-fade absolute inset-0 h-full w-full scale-110 object-cover lg:blur-2xl"
         />
       )}
-      <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/50 to-black/85" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/50 to-black/85 lg:from-black/70 lg:via-black/55 lg:to-black/80" />
     </div>
   );
 }

@@ -50,6 +50,10 @@ export default function CreateRoomPage() {
     try {
       const shrunk = cover ? await shrinkPhoto(cover) : null;
       const room = await createRoom(honoree, occasion, shrunk);
+      // Next keeps this screen's state alive across navigation, so clear it for the next film.
+      setHonoree("");
+      setCover(null);
+      setIsCreating(false);
       router.push(`/h/${room.code}`);
     } catch (err) {
       setError(errorKeyOf(err));
