@@ -16,6 +16,7 @@ import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import type { Message } from "@/lib/types";
 import { useRoom } from "@/lib/useRoom";
+import { FilmLoader } from "@/components/FilmLoader";
 
 export default function HostPage() {
   const { code } = useParams<{ code: string }>();
@@ -66,7 +67,7 @@ export default function HostPage() {
     };
   }, [room, isHost]);
 
-  if (state.status === "loading") return <Centered title={t.states.openingRoom} />;
+  if (state.status === "loading") return <FilmLoader label={t.states.openingRoom} />;
   if (state.status === "error")
     return (
       <Centered title={t.states.connectionTrouble}>

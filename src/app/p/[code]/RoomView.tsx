@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { listMessages } from "@/lib/rooms";
 import type { Message } from "@/lib/types";
 import { useRoom } from "@/lib/useRoom";
+import { FilmLoader } from "@/components/FilmLoader";
 
 type MessagesState =
   | { status: "loading" }
@@ -61,7 +62,7 @@ export default function PremierePage() {
     );
   }
   if (messagesState.status === "loading")
-    return <Centered title={t.states.rolling} />;
+    return <FilmLoader label={t.states.rolling} />;
   if (messagesState.status === "error") {
     return (
       <Centered title={t.states.connectionTrouble}>

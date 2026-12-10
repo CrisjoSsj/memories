@@ -18,6 +18,7 @@ import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import { MAX_BODY_LENGTH, MAX_NAME_LENGTH } from "@/lib/types";
 import { useRoom } from "@/lib/useRoom";
+import { FilmLoader } from "@/components/FilmLoader";
 
 const NAME_STORAGE_KEY = "memories:author-name";
 // Supabase free plan caps a single upload at 50 MB.
@@ -72,7 +73,7 @@ export default function GuestPage() {
     };
   }, [videoUrl]);
 
-  if (state.status === "loading") return <Centered title={t.states.openingRoom} />;
+  if (state.status === "loading") return <FilmLoader label={t.states.openingRoom} />;
   if (state.status === "error") {
     return (
       <Centered title={t.states.connectionTrouble}>

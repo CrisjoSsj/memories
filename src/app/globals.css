@@ -198,3 +198,18 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .landing-track { animation: none; }
 }
+
+/* Film loader */
+@keyframes leader-sweep {
+  to { transform: rotate(360deg); }
+}
+@keyframes leader-flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0.82; transform: scale(0.97); }
+  60% { opacity: 1; transform: scale(1.02); }
+}
+.leader-sweep { transform-origin: 50px 50px; animation: leader-sweep 1.2s linear infinite; }
+.leader-flicker { animation: leader-flicker 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .leader-sweep, .leader-flicker { animation: none; }
+}
