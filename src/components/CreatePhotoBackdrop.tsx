@@ -23,7 +23,7 @@ export function CreatePhotoBackdrop({ active, occasions = [active] }: Props) {
           }`}
         />
       ))}
-      <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/25 to-black/85" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/50 to-black/85" />
     </div>
   );
 }
