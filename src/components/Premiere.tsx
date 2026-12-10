@@ -51,10 +51,19 @@ function messageMs(message: Message): number {
   );
 }
 
+// A message with both a photo and a video plays as two cuts: the photo first, then the clip.
+function splitMedia(message: Message): Message[] {
+  if (!message.photo_path || !message.video_path) return [message];
+  return [
+    { ...message, video_path: null },
+    { ...message, id: `${message.id}-video`, photo_path: null },
+  ];
+}
+
 function buildScenes(messages: Message[]): Scene[] {
   return [
     { kind: "title", ms: TITLE_MS },
-    ...messages.map((message) => ({
+    ...messages.flatMap(splitMedia).map((message) => ({
       kind: "message" as const,
       message,
       ms: messageMs(message),

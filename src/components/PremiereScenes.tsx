@@ -134,12 +134,12 @@ export function MessageScene({
     return (
       <div className="relative h-full bg-black">
         <VideoClip path={message.video_path} isPaused={isPaused} onEnd={onVideoEnd} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20" />
-        <div className="absolute inset-x-0 bottom-[14vh] flex flex-col gap-2 px-6 sm:px-16">
-          <p className="anim-fade text-2xl font-semibold text-white [animation-delay:400ms]">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+        <div className="absolute inset-x-0 bottom-[12vh] flex flex-col items-center gap-2 px-4 text-center sm:px-16">
+          <p className="anim-fade text-lg font-semibold text-white/90 [animation-delay:400ms]">
             {message.author_name}
           </p>
-          <p className="anim-fade max-w-2xl font-serif text-xl italic text-white/85 [animation-delay:900ms]">
+          <p className="anim-fade line-clamp-2 max-w-2xl rounded-xl bg-black/55 px-4 py-2 text-lg leading-snug text-white backdrop-blur-sm [animation-delay:900ms] sm:text-xl">
             {message.body}
           </p>
         </div>

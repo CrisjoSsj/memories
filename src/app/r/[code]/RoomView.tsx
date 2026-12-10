@@ -93,7 +93,6 @@ export default function GuestPage() {
 
   function pickPhoto(file: File | null) {
     setPhoto(file);
-    if (file) setVideo(null);
   }
 
   function pickVideo(file: File | null) {
@@ -103,7 +102,6 @@ export default function GuestPage() {
     }
     setError(null);
     setVideo(file);
-    if (file) setPhoto(null);
   }
 
   async function handleSubmit() {
@@ -208,7 +206,7 @@ export default function GuestPage() {
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Or a photo instead</span>
+              <span className="text-sm font-semibold">Add a photo too (optional)</span>
               <GuestPhotoTile previewUrl={previewUrl} onPick={pickPhoto} />
             </div>
 
@@ -222,6 +220,9 @@ export default function GuestPage() {
               {isConfirming && (
                 <p className="mb-3 text-center text-[17px] font-semibold" aria-live="polite">
                   Send to {room.honoree}&apos;s film?
+                  <span className="mt-1 block text-[15px] font-normal opacity-70">
+                    {attachmentSummary(photo !== null, video !== null)}
+                  </span>
                 </p>
               )}
               <div className="flex gap-2">
@@ -254,4 +255,11 @@ export default function GuestPage() {
       </div>
     </main>
   );
+}
+
+function attachmentSummary(hasPhoto: boolean, hasVideo: boolean): string {
+  if (hasPhoto && hasVideo) return "Your note, a photo and a video";
+  if (hasVideo) return "Your note and a video";
+  if (hasPhoto) return "Your note and a photo";
+  return "Your note";
 }

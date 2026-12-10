@@ -35,6 +35,11 @@ export function HostMessageList({ messages }: { messages: Message[] }) {
                   + photo
                 </span>
               )}
+              {m.video_path && (
+                <span className="shrink-0 text-xs font-medium text-accent">
+                  + video
+                </span>
+              )}
             </p>
             <p className="line-clamp-2 text-[15px] leading-snug opacity-75">
               {m.body}
