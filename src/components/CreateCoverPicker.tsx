@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n";
+import { CreateStep } from "./CreateStep";
 
 type Props = {
   name: string;
@@ -22,7 +23,8 @@ export function CreateCoverPicker({ name, previewUrl, onPick }: Props) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold">
+        <p className="flex items-center truncate text-[15px] font-semibold">
+          <CreateStep n={3} />
           {t.create.coverTitle(who)}
         </p>
         <p className="text-[13px] text-ink/60">

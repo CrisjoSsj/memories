@@ -5,6 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { CreateCoverPicker } from "@/components/CreateCoverPicker";
 import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
+import { CreateFilmPreview } from "@/components/CreateFilmPreview";
+import { CreateRecentFilms } from "@/components/CreateRecentFilms";
+import { CreateStep } from "@/components/CreateStep";
 import { HostAccountMenu } from "@/components/HostAccountMenu";
 import { LandingPage } from "@/components/LandingPage";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -61,43 +64,53 @@ export default function CreateRoomPage() {
     >
       <CreatePhotoBackdrop active={occasion} occasions={ALL_OCCASIONS} customSrc={coverUrl} />
 
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
-        <header className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 sm:flex-none">
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <BrandLockup size={28} className="text-2xl text-white" />
-            <div className="flex items-center gap-2">
-              <LanguageSwitch />
-              {session.status === "host" && (
-                <HostAccountMenu email={session.email} />
-              )}
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:py-10 lg:max-w-6xl lg:px-8 lg:py-8">
+        <div className="flex min-h-11 items-center justify-between gap-3 px-6 pt-[max(1.5rem,env(safe-area-inset-top))] sm:pt-0 lg:px-0">
+          <BrandLockup size={28} className="text-2xl text-white" />
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <HostAccountMenu email={session.email} />
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col lg:mt-10 lg:grid lg:flex-none lg:grid-cols-[auto_minmax(0,28rem)] lg:items-center lg:justify-center lg:gap-20">
+          <div className="hidden lg:block">
+            <CreateFilmPreview
+              occasion={occasion}
+              honoree={honoree}
+              photo={coverUrl ?? template.photo}
+            />
+          </div>
+
+          <div className="flex flex-1 flex-col">
+            <div className="mt-auto px-6 pt-16 pb-8 sm:pt-10 lg:px-0 lg:pt-0">
+              <h1
+                key={occasion}
+                className="anim-rise font-serif text-[44px] leading-[1.02] [text-wrap:balance] drop-shadow-sm lg:text-[56px]"
+              >
+                {copy.titleLine(honoree.trim() || "…")}
+              </h1>
+              <p className="mt-3 max-w-sm text-[17px] leading-snug text-white/85">
+                {t.create.intro}
+              </p>
+              <ExampleLink label={t.create.exampleLong} />
             </div>
-          </div>
-          <div className="mt-auto pt-16 sm:pt-10">
-            <h1
-              key={occasion}
-              className="anim-rise font-serif text-[44px] leading-[1.02] [text-wrap:balance] drop-shadow-sm"
-            >
-              {copy.titleLine(honoree.trim() || "…")}
-            </h1>
-            <p className="mt-3 max-w-sm text-[17px] leading-snug text-white/85">
-              {t.create.intro}
-            </p>
-            <ExampleLink label={t.create.exampleLong} />
-          </div>
-        </header>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleSubmit();
           }}
-          className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
+          className="sheet-rise flex flex-col gap-5 rounded-t-[28px] lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
         >
 
           <CreateOccasionPicker value={occasion} onChange={setOccasion} />
 
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">{t.create.whoFor}</span>
+            <span className="flex items-center text-sm font-semibold">
+              <CreateStep n={2} />
+              {t.create.whoFor}
+            </span>
             <input
               required
               value={honoree}
@@ -132,6 +145,12 @@ export default function CreateRoomPage() {
             {isCreating ? t.create.submitting : t.create.submit}
           </button>
         </form>
+          </div>
+        </div>
+
+        <div className="px-5 pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:px-0 lg:pt-16">
+          <CreateRecentFilms />
+        </div>
       </div>
     </main>
   );

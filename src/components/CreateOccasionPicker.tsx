@@ -2,6 +2,7 @@
 
 import { useT } from "@/lib/i18n";
 import { OCCASIONS, type OccasionId } from "@/lib/templates";
+import { CreateStep } from "./CreateStep";
 
 type Props = {
   value: OccasionId;
@@ -13,7 +14,8 @@ export function CreateOccasionPicker({ value, onChange }: Props) {
   const index = OCCASIONS.findIndex((o) => o.id === value);
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-semibold">
+      <legend className="mb-2 flex items-center text-sm font-semibold">
+        <CreateStep n={1} />
         {t.create.occasionLegend}
       </legend>
       <div className="relative grid grid-cols-3 rounded-full bg-ink/8 p-1">

@@ -92,6 +92,11 @@ const en = {
     remove: "Remove",
     submit: "Open the room",
     submitting: "Opening your room…",
+    previewCaption: (h: string) => `This is what ${h} will see`,
+    previewFallback: "them",
+    previewPlay: "Play the film",
+    recentTitle: "Your recent films",
+    seeAll: "See all",
   },
   auth: {
     title: "Host your film",
@@ -314,6 +319,11 @@ const es: Messages = {
     remove: "Quitar",
     submit: "Abrir la sala",
     submitting: "Abriendo tu sala…",
+    previewCaption: (h) => `Así lo verá ${h}`,
+    previewFallback: "quien celebra",
+    previewPlay: "Ver la película",
+    recentTitle: "Tus películas recientes",
+    seeAll: "Ver todas",
   },
   auth: {
     title: "Organiza tu película",
