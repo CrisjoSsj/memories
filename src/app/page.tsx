@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
 import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
+import { HostAuthSheet } from "@/components/HostAuthSheet";
+import { signOut, useHostSession } from "@/lib/auth";
 import { createRoom } from "@/lib/rooms";
 import { OCCASIONS, templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
@@ -17,6 +19,7 @@ export default function CreateRoomPage() {
   const [honoree, setHonoree] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const session = useHostSession();
   const template = templateFor(occasion);
 
   async function handleSubmit() {
@@ -57,6 +60,14 @@ export default function CreateRoomPage() {
           </div>
         </header>
 
+        {session.status === "loading" && (
+          <div
+            aria-busy="true"
+            className="h-64 rounded-t-[28px] bg-paper/70 backdrop-blur-xl sm:rounded-[28px]"
+          />
+        )}
+        {session.status === "guest" && <HostAuthSheet />}
+        {session.status === "host" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -64,6 +75,19 @@ export default function CreateRoomPage() {
           }}
           className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
         >
+          <p className="-mb-1 text-[13px] text-ink/60">
+            Signed in as{" "}
+            <span className="font-semibold text-ink/80">{session.status === "host" ? session.email : ""}</span>
+            {" · "}
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="min-h-11 font-semibold text-accent underline underline-offset-2"
+            >
+              Sign out
+            </button>
+          </p>
+
           <CreateOccasionPicker value={occasion} onChange={setOccasion} />
 
           <label className="flex flex-col gap-2">
@@ -96,6 +120,7 @@ export default function CreateRoomPage() {
             {isCreating ? "Opening your room…" : "Open the room"}
           </button>
         </form>
+        )}
       </div>
     </main>
   );

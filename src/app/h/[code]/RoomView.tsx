@@ -7,6 +7,7 @@ import { Centered } from "@/components/Centered";
 import { HostMessageList } from "@/components/HostMessageList";
 import { HostShare } from "@/components/HostShare";
 import { closeRoom, listMessages } from "@/lib/rooms";
+import { useHostSession } from "@/lib/auth";
 import { ensureUserId, supabase } from "@/lib/supabase";
 import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
@@ -18,6 +19,7 @@ export default function HostPage() {
   const router = useRouter();
   const [state] = useRoom(code);
   const [userId, setUserId] = useState<string | null>(null);
+  const session = useHostSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -70,6 +72,11 @@ export default function HostPage() {
         <Link className="underline" href={`/r/${code}`}>
           Leave your message instead
         </Link>
+        {session.status === "guest" && (
+          <Link className="font-semibold underline" href="/">
+            Sign in as the host
+          </Link>
+        )}
       </Centered>
     );
   }
