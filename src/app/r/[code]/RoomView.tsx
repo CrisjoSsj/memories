@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Centered } from "@/components/Centered";
+import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
+import { GuestPhotoTile } from "@/components/GuestPhotoTile";
+import { GuestSuccess } from "@/components/GuestSuccess";
 import { shrinkPhoto } from "@/lib/image";
 import { postMessage } from "@/lib/rooms";
 import { templateFor } from "@/lib/templates";
@@ -97,138 +100,96 @@ export default function GuestPage() {
     setHasSent(false);
   }
 
-  if (hasSent) {
-    return (
-      <main
-        style={themeStyle(template)}
-        className="flex flex-1 bg-film text-glow"
-      >
-        <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-6 px-5 py-16 text-center">
-          <p className="anim-fade text-sm font-medium tracking-wide text-accent">
-            Message received
-          </p>
-          <h1 className="anim-rise font-serif text-5xl leading-tight">
-            You&apos;re in the film.
-          </h1>
-          <p className="anim-fade text-lg opacity-80">
-            {room.honoree} will see it at the premiere.
-          </p>
-          <button
-            onClick={handleSendAnother}
-            className="min-h-12 rounded-full border-2 border-glow/40 px-6 font-semibold"
-          >
-            Send another
-          </button>
-        </div>
-      </main>
-    );
-  }
-
   const remaining = MAX_BODY_LENGTH - body.length;
   const canSend = authorName.trim() !== "" && body.trim() !== "" && !isSending;
 
   return (
-    <main style={themeStyle(template)} className="flex-1 bg-paper text-ink">
-      <div className="mx-auto flex max-w-md flex-col gap-8 px-5 py-10">
-        <header className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-accent">{template.label}</p>
-          <h1 className="font-serif text-4xl leading-tight sm:text-5xl">
-            {template.prompt(room.honoree)}
-          </h1>
-          <p className="opacity-80">
-            Your words go into a film that premieres when the room closes.
+    <main
+      style={themeStyle(template)}
+      className="relative isolate flex min-h-dvh flex-1 flex-col text-white"
+    >
+      <CreatePhotoBackdrop active={room.occasion} />
+
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
+        <header className="flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8">
+          <p className="text-[15px] font-medium text-white/80">
+            {template.label} for {room.honoree}
           </p>
-        </header>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleSubmit();
-          }}
-          className="flex flex-col gap-5"
-        >
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">Your name</span>
-            <input
-              required
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              maxLength={MAX_NAME_LENGTH}
-              autoComplete="given-name"
-              className="min-h-12 rounded-xl border-2 border-ink/15 bg-white/70 px-4 text-lg outline-none focus:border-accent"
-            />
-          </label>
-
-          <label className="flex flex-col gap-2">
-            <span className="flex items-baseline justify-between text-sm font-semibold">
-              Your message
-              <span
-                className={`font-normal tabular-nums ${remaining < 20 ? "text-accent" : "opacity-60"}`}
-                aria-live="polite"
-              >
-                {remaining} left
-              </span>
-            </span>
-            <textarea
-              required
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              maxLength={MAX_BODY_LENGTH}
-              rows={5}
-              className="rounded-xl border-2 border-ink/15 bg-white/70 px-4 py-3 text-lg outline-none focus:border-accent"
-            />
-          </label>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold">
-              A photo <span className="font-normal opacity-60">(optional)</span>
-            </span>
-            {previewUrl ? (
-              <div className="flex items-center gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-                <img
-                  src={previewUrl}
-                  alt="Selected photo preview"
-                  className="h-24 w-24 rounded-xl object-cover shadow"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPhoto(null)}
-                  className="min-h-12 rounded-full px-4 underline"
-                >
-                  Remove photo
-                </button>
-              </div>
-            ) : (
-              <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-ink/25 px-4 font-medium hover:border-accent">
-                Add a photo
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-                  className="sr-only"
-                />
-              </label>
-            )}
-          </div>
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl bg-red-50 px-4 py-3 text-red-800"
-            >
-              {error}
+          <h1 className="anim-rise mt-24 font-serif text-[42px] leading-[1.04] [text-wrap:balance] drop-shadow-sm sm:mt-10">
+            {hasSent ? template.titleLine(room.honoree) : template.prompt(room.honoree)}
+          </h1>
+          {!hasSent && (
+            <p className="mt-3 text-[17px] leading-snug text-white/85">
+              Your words go into a film that premieres when the host closes the room.
             </p>
           )}
+        </header>
 
-          <button
-            type="submit"
-            disabled={!canSend}
-            className="min-h-14 rounded-full bg-ink text-lg font-semibold text-paper shadow-lg transition hover:opacity-90 disabled:opacity-40"
+        {hasSent ? (
+          <GuestSuccess honoree={room.honoree} onSendAnother={handleSendAnother} />
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSubmit();
+            }}
+            className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px]"
           >
-            {isSending ? "Sending…" : "Send my message"}
-          </button>
-        </form>
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">Your name</span>
+              <input
+                required
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                maxLength={MAX_NAME_LENGTH}
+                autoComplete="given-name"
+                className="min-h-13 rounded-2xl border border-ink/15 bg-white px-4 text-[17px] outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
+              />
+            </label>
+
+            <label className="flex flex-col gap-2">
+              <span className="flex items-baseline justify-between text-sm font-semibold">
+                Your message
+                <span
+                  className={`font-normal tabular-nums ${remaining < 20 ? "text-accent" : "text-ink/55"}`}
+                  aria-live="polite"
+                >
+                  {remaining} left
+                </span>
+              </span>
+              <textarea
+                required
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                maxLength={MAX_BODY_LENGTH}
+                rows={4}
+                placeholder="A memory, a wish, an inside joke…"
+                className="rounded-2xl border border-ink/15 bg-white px-4 py-3 text-[17px] leading-relaxed outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
+              />
+            </label>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">A photo</span>
+              <GuestPhotoTile previewUrl={previewUrl} onPick={setPhoto} />
+            </div>
+
+            {error && (
+              <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-[15px] text-red-800">
+                {error}
+              </p>
+            )}
+
+            <div className="sticky bottom-0 -mx-5 bg-paper/95 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl sm:rounded-b-[28px]">
+              <button
+                type="submit"
+                disabled={!canSend}
+                className="min-h-14 w-full rounded-full bg-accent text-[19px] font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition active:scale-[0.98] disabled:opacity-45 motion-reduce:transition-none"
+              >
+                {isSending ? "Sending…" : "Send my message"}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </main>
   );

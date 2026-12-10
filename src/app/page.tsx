@@ -2,10 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CreateOccasionPicker } from "@/components/CreateOccasionPicker";
+import { CreatePhotoBackdrop } from "@/components/CreatePhotoBackdrop";
 import { createRoom } from "@/lib/rooms";
 import { OCCASIONS, templateFor, type OccasionId } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import { MAX_HONOREE_LENGTH } from "@/lib/types";
+
+const ALL_OCCASIONS = OCCASIONS.map((o) => o.id);
 
 export default function CreateRoomPage() {
   const router = useRouter();
@@ -32,20 +36,25 @@ export default function CreateRoomPage() {
   return (
     <main
       style={themeStyle(template)}
-      className="flex-1 bg-paper text-ink transition-colors duration-500"
+      className="relative isolate flex min-h-dvh flex-1 flex-col text-white"
     >
-      <div className="mx-auto flex max-w-xl flex-col gap-10 px-5 py-12 sm:py-20">
-        <header className="flex flex-col gap-3">
-          <p className="text-sm font-medium tracking-wide text-accent">
-            Memories
-          </p>
-          <h1 className="font-serif text-5xl leading-[1.05] sm:text-6xl">
-            One film from everyone who loves them.
-          </h1>
-          <p className="text-lg opacity-80">
-            Share one link. Everyone leaves a message and a photo. When you
-            close the room, it premieres as a film.
-          </p>
+      <CreatePhotoBackdrop active={occasion} occasions={ALL_OCCASIONS} />
+
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
+        <header className="flex flex-1 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8 sm:flex-none">
+          <p className="font-serif text-2xl italic">Memories</p>
+          <div className="mt-auto pt-16 sm:pt-10">
+            <h1
+              key={occasion}
+              className="anim-rise font-serif text-[44px] leading-[1.02] [text-wrap:balance] drop-shadow-sm"
+            >
+              {template.titleLine(honoree.trim() || "…")}
+            </h1>
+            <p className="mt-3 max-w-sm text-[17px] leading-snug text-white/85">
+              One film from everyone who loves them. Share a link, everyone adds
+              a message and a photo, and it premieres when you close the room.
+            </p>
+          </div>
         </header>
 
         <form
@@ -53,37 +62,9 @@ export default function CreateRoomPage() {
             e.preventDefault();
             void handleSubmit();
           }}
-          className="flex flex-col gap-6">
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-semibold">
-              What are we celebrating?
-            </legend>
-            <div className="grid grid-cols-3 gap-2">
-              {OCCASIONS.map((option) => {
-                const isSelected = option.id === occasion;
-                return (
-                  <label
-                    key={option.id}
-                    className={`flex min-h-12 cursor-pointer items-center justify-center rounded-full border-2 px-3 text-base font-medium transition ${
-                      isSelected
-                        ? "border-accent bg-accent text-white"
-                        : "border-ink/15 hover:border-ink/40"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="occasion"
-                      value={option.id}
-                      checked={isSelected}
-                      onChange={() => setOccasion(option.id)}
-                      className="sr-only"
-                    />
-                    {option.label}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
+        >
+          <CreateOccasionPicker value={occasion} onChange={setOccasion} />
 
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Who is it for?</span>
@@ -93,27 +74,15 @@ export default function CreateRoomPage() {
               onChange={(e) => setHonoree(e.target.value)}
               maxLength={MAX_HONOREE_LENGTH}
               placeholder={occasion === "wedding" ? "Ana & Luis" : "Ana"}
-              className="min-h-12 rounded-xl border-2 border-ink/15 bg-white/70 px-4 text-lg outline-none focus:border-accent"
+              autoComplete="off"
+              className="min-h-13 rounded-2xl border border-ink/15 bg-white px-4 text-[17px] outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
             />
           </label>
-
-          <div
-            className="rounded-2xl px-5 py-6 text-center"
-            style={{
-              background: template.colors.film,
-              color: template.colors.glow,
-            }}
-            aria-hidden="true"
-          >
-            <p className="font-serif text-3xl italic">
-              {template.titleLine(honoree.trim() || "…")}
-            </p>
-          </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-red-50 px-4 py-3 text-red-800"
+              className="rounded-2xl bg-red-50 px-4 py-3 text-[15px] text-red-800"
             >
               {error}
             </p>
@@ -122,7 +91,7 @@ export default function CreateRoomPage() {
           <button
             type="submit"
             disabled={isCreating || !honoree.trim()}
-            className="min-h-14 rounded-full bg-ink text-lg font-semibold text-paper shadow-lg transition hover:opacity-90 disabled:opacity-40"
+            className="min-h-14 rounded-full bg-accent text-[19px] font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition active:scale-[0.98] disabled:opacity-45 motion-reduce:transition-none"
           >
             {isCreating ? "Opening your room…" : "Open the room"}
           </button>
