@@ -9,6 +9,9 @@ import { roomCoverUrl } from "@/lib/backdrop";
 import { GuestPhotoTile } from "@/components/GuestPhotoTile";
 import { GuestSuccess } from "@/components/GuestSuccess";
 import { GuestVideoTile } from "@/components/GuestVideoTile";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { errorKeyOf, type ErrorKey } from "@/lib/errors";
+import { useT, type Messages } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
 import { postMessage } from "@/lib/rooms";
 import { templateFor } from "@/lib/templates";
@@ -47,7 +50,8 @@ export default function GuestPage() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const { t } = useT();
 
   const previewUrl = useMemo(
     () => (photo ? URL.createObjectURL(photo) : null),
@@ -68,24 +72,29 @@ export default function GuestPage() {
     };
   }, [videoUrl]);
 
-  if (state.status === "loading") return <Centered title="Opening the room…" />;
+  if (state.status === "loading") return <Centered title={t.states.openingRoom} />;
   if (state.status === "error") {
-    return <Centered title="Connection trouble">{state.message}</Centered>;
+    return (
+      <Centered title={t.states.connectionTrouble}>
+        {t.errors[state.errorKey]}
+      </Centered>
+    );
   }
   if (state.status === "missing")
-    return <Centered title="This room doesn't exist" />;
+    return <Centered title={t.states.roomMissing} />;
 
   const room = state.room;
   const template = templateFor(room.occasion);
+  const copy = t.occasions[room.occasion];
 
   if (room.status === "closed") {
     return (
-      <Centered title="This film has premiered">
+      <Centered title={t.guest.premiered}>
         <Link
           href={`/p/${room.code}`}
           className="flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-paper"
         >
-          Watch the premiere
+          {t.host.watchPremiere}
         </Link>
       </Centered>
     );
@@ -97,7 +106,7 @@ export default function GuestPage() {
 
   function pickVideo(file: File | null) {
     if (file && file.size > MAX_VIDEO_BYTES) {
-      setError("That video is over 50 MB. Record a shorter clip (about 30 seconds).");
+      setError("videoTooBig");
       return;
     }
     setError(null);
@@ -113,9 +122,7 @@ export default function GuestPage() {
       saveName(authorName.trim());
       setHasSent(true);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong. Try again.",
-      );
+      setError(errorKeyOf(err));
       setIsConfirming(false);
     } finally {
       setIsSending(false);
@@ -143,15 +150,18 @@ export default function GuestPage() {
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col sm:justify-center sm:py-10">
         <header className="flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-8">
-          <p className="text-[15px] font-medium text-white/80">
-            {template.label} for {room.honoree}
-          </p>
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <p className="text-[15px] font-medium text-white/80">
+              {t.guest.forLine(copy.label, room.honoree)}
+            </p>
+            <LanguageSwitch />
+          </div>
           <h1 className="anim-rise mt-24 font-serif text-[42px] leading-[1.04] [text-wrap:balance] drop-shadow-sm sm:mt-10">
-            {hasSent ? template.titleLine(room.honoree) : template.prompt(room.honoree)}
+            {hasSent ? copy.titleLine(room.honoree) : copy.prompt(room.honoree)}
           </h1>
           {!hasSent && (
             <p className="mt-3 text-[17px] leading-snug text-white/85">
-              Your words go into a film that premieres when the host closes the room.
+              {t.guest.intro}
             </p>
           )}
         </header>
@@ -168,7 +178,7 @@ export default function GuestPage() {
             className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px]"
           >
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Your name</span>
+              <span className="text-sm font-semibold">{t.guest.name}</span>
               <input
                 required
                 value={authorName}
@@ -180,18 +190,18 @@ export default function GuestPage() {
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Your video</span>
+              <span className="text-sm font-semibold">{t.guest.video}</span>
               <GuestVideoTile previewUrl={videoUrl} onPick={pickVideo} />
             </div>
 
             <label className="flex flex-col gap-2">
               <span className="flex items-baseline justify-between text-sm font-semibold">
-                A short note to go with it
+                {t.guest.note}
                 <span
                   className={`font-normal tabular-nums ${remaining < 20 ? "text-accent" : "text-ink/55"}`}
                   aria-live="polite"
                 >
-                  {remaining} left
+                  {t.guest.left(remaining)}
                 </span>
               </span>
               <textarea
@@ -200,28 +210,28 @@ export default function GuestPage() {
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={MAX_BODY_LENGTH}
                 rows={4}
-                placeholder="A memory, a wish, an inside joke…"
+                placeholder={t.guest.notePlaceholder}
                 className="rounded-2xl border border-ink/15 bg-white px-4 py-3 text-[17px] leading-relaxed outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15"
               />
             </label>
 
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Add a photo too (optional)</span>
+              <span className="text-sm font-semibold">{t.guest.photoLabel}</span>
               <GuestPhotoTile previewUrl={previewUrl} onPick={pickPhoto} />
             </div>
 
             {error && (
               <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-[15px] text-red-800">
-                {error}
+                {t.errors[error]}
               </p>
             )}
 
             <div className="sticky bottom-0 -mx-5 bg-paper/95 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl sm:rounded-b-[28px]">
               {isConfirming && (
                 <p className="mb-3 text-center text-[17px] font-semibold" aria-live="polite">
-                  Send to {room.honoree}&apos;s film?
+                  {t.guest.confirmTitle(room.honoree)}
                   <span className="mt-1 block text-[15px] font-normal opacity-70">
-                    {attachmentSummary(photo !== null, video !== null)}
+                    {attachmentSummary(t, photo !== null, video !== null)}
                   </span>
                 </p>
               )}
@@ -232,7 +242,7 @@ export default function GuestPage() {
                     onClick={() => setIsConfirming(false)}
                     className="min-h-14 rounded-full border-2 border-ink/20 px-6 text-[17px] font-semibold"
                   >
-                    Edit
+                    {t.guest.edit}
                   </button>
                 )}
                 <button
@@ -242,11 +252,11 @@ export default function GuestPage() {
                 >
                   {isSending
                     ? video
-                      ? "Uploading your video…"
-                      : "Sending…"
+                      ? t.guest.uploadingVideo
+                      : t.guest.sending
                     : isConfirming
-                      ? "Send"
-                      : "Review and send"}
+                      ? t.guest.send
+                      : t.guest.review}
                 </button>
               </div>
             </div>
@@ -257,9 +267,9 @@ export default function GuestPage() {
   );
 }
 
-function attachmentSummary(hasPhoto: boolean, hasVideo: boolean): string {
-  if (hasPhoto && hasVideo) return "Your note, a photo and a video";
-  if (hasVideo) return "Your note and a video";
-  if (hasPhoto) return "Your note and a photo";
-  return "Your note";
+function attachmentSummary(t: Messages, hasPhoto: boolean, hasVideo: boolean): string {
+  if (hasPhoto && hasVideo) return t.guest.summaryAll;
+  if (hasVideo) return t.guest.summaryVideo;
+  if (hasPhoto) return t.guest.summaryPhoto;
+  return t.guest.summaryNote;
 }

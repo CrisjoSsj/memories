@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { AppError } from "./errors";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -22,9 +23,7 @@ export async function ensureUserId(): Promise<string> {
   if (data.session) return data.session.user.id;
   const { data: signedIn, error } = await auth.signInAnonymously();
   if (error || !signedIn.user) {
-    throw new Error(
-      "We couldn't start your session. Check your connection and try again.",
-    );
+    throw new AppError("session");
   }
   return signedIn.user.id;
 }

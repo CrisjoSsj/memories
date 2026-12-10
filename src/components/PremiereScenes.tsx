@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { useT } from "@/lib/i18n";
 import { photoUrl } from "@/lib/supabase";
 import type { Message } from "@/lib/types";
 
@@ -34,18 +36,20 @@ export function Poster({
   onPlay: () => void;
   share: ReactNode;
 }) {
+  const { t } = useT();
   return (
     <div
       style={{ "--scene-ms": "20000ms" } as CSSProperties}
       className="absolute inset-0 z-40 overflow-hidden"
     >
       <OccasionBackdrop photo={photo} />
+      <LanguageSwitch className="absolute right-4 top-[calc(7vh+0.75rem)] z-10" />
       <div className="relative flex h-full flex-col items-center justify-end gap-5 px-6 pb-[max(12vh,env(safe-area-inset-bottom))] text-center sm:justify-center sm:pb-0">
         <h1 className="anim-rise max-w-3xl font-serif text-5xl italic leading-[1.05] text-white sm:text-7xl">
-          A film for {honoree}
+          {t.premiere.filmFor(honoree)}
         </h1>
         <p className="anim-fade text-lg text-white/85 sm:text-xl">
-          from {authorCount} {authorCount === 1 ? "person" : "people"} who love you
+          {t.premiere.from(authorCount)}
         </p>
         <p className="anim-fade font-serif text-2xl italic text-glow [animation-delay:600ms]">
           {dedication}
@@ -58,11 +62,11 @@ export function Poster({
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
               <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.04-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14Z" />
             </svg>
-            Play the film
+            {t.premiere.play}
           </button>
           {share}
         </div>
-        <p className="text-sm text-white/60">Turn your sound on.</p>
+        <p className="text-sm text-white/60">{t.premiere.sound}</p>
       </div>
     </div>
   );
@@ -195,6 +199,7 @@ export function CreditsScene({
   messages: Message[];
   photo: string;
 }) {
+  const { t } = useT();
   const names = Array.from(new Set(messages.map((m) => m.author_name)));
   return (
     <div className="relative flex h-full justify-center overflow-hidden">
@@ -204,13 +209,13 @@ export function CreditsScene({
       <div className="anim-credits relative flex flex-col items-center gap-10 pt-[60vh] text-center">
         <div>
           <p className="text-sm uppercase tracking-[0.35em] text-accent">
-            Starring
+            {t.premiere.starring}
           </p>
           <p className="font-serif text-5xl italic">{honoree}</p>
         </div>
         <div className="flex flex-col gap-3">
           <p className="text-sm uppercase tracking-[0.35em] text-accent">
-            With love from
+            {t.premiere.withLove}
           </p>
           {names.map((name) => (
             <p key={name} className="font-serif text-3xl">
@@ -219,7 +224,7 @@ export function CreditsScene({
           ))}
         </div>
         <p className="text-sm uppercase tracking-[0.35em] opacity-70">
-          Made with Memories
+          {t.premiere.madeWith}
         </p>
       </div>
     </div>

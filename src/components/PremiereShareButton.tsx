@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 const COPIED_RESET_MS = 2000;
 
@@ -13,12 +14,13 @@ export function PremiereShareButton({
   honoree: string;
 }) {
   const [hasCopied, setHasCopied] = useState(false);
+  const { t } = useT();
 
   async function handleShare() {
     const url = `${window.location.origin}${path}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `A film for ${honoree}`, url });
+        await navigator.share({ title: t.premiere.filmFor(honoree), url });
         return;
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -29,7 +31,7 @@ export function PremiereShareButton({
       setHasCopied(true);
       window.setTimeout(() => setHasCopied(false), COPIED_RESET_MS);
     } catch {
-      window.prompt("Copy this link", url);
+      window.prompt(t.share.copyPrompt, url);
     }
   }
 
@@ -53,7 +55,7 @@ export function PremiereShareButton({
         <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
       </svg>
       <span aria-live="polite">
-        {hasCopied ? "Link copied" : "Share this film"}
+        {hasCopied ? t.share.linkCopied : t.share.shareFilm}
       </span>
     </button>
   );

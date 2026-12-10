@@ -1,16 +1,21 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
+
 type Props = {
   previewUrl: string | null;
   onPick: (file: File | null) => void;
 };
 
 export function GuestPhotoTile({ previewUrl, onPick }: Props) {
+  const { t } = useT();
   if (previewUrl) {
     return (
       <div className="relative overflow-hidden rounded-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
         <img
           src={previewUrl}
-          alt="Your selected photo"
+          alt={t.guest.photoAlt}
           className="aspect-[4/3] w-full object-cover"
         />
         <button
@@ -18,7 +23,7 @@ export function GuestPhotoTile({ previewUrl, onPick }: Props) {
           onClick={() => onPick(null)}
           className="absolute top-2 right-2 min-h-11 rounded-full bg-black/60 px-4 text-[15px] font-semibold text-white backdrop-blur"
         >
-          Remove
+          {t.guest.remove}
         </button>
       </div>
     );
@@ -39,9 +44,9 @@ export function GuestPhotoTile({ previewUrl, onPick }: Props) {
         <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
         <circle cx="12" cy="13" r="3.5" />
       </svg>
-      <span className="text-[16px] font-semibold">Add a photo</span>
+      <span className="text-[16px] font-semibold">{t.guest.addPhoto}</span>
       <span className="text-sm text-ink/60">
-        Optional · it plays behind your words
+        {t.guest.photoHint}
       </span>
       <input
         type="file"

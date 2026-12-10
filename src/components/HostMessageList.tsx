@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
 import type { Message } from "@/lib/types";
 
 function initials(name: string): string {
@@ -6,10 +9,11 @@ function initials(name: string): string {
 }
 
 export function HostMessageList({ messages }: { messages: Message[] }) {
+  const { t } = useT();
   if (messages.length === 0) {
     return (
       <p className="rounded-3xl border border-dashed border-ink/20 px-5 py-8 text-center text-base opacity-70">
-        Messages show up here the moment someone sends one.
+        {t.host.emptyList}
       </p>
     );
   }
@@ -32,12 +36,12 @@ export function HostMessageList({ messages }: { messages: Message[] }) {
               <span className="truncate font-semibold">{m.author_name}</span>
               {m.photo_path && (
                 <span className="shrink-0 text-xs font-medium text-accent">
-                  + photo
+                  {t.host.plusPhoto}
                 </span>
               )}
               {m.video_path && (
                 <span className="shrink-0 text-xs font-medium text-accent">
-                  + video
+                  {t.host.plusVideo}
                 </span>
               )}
             </p>

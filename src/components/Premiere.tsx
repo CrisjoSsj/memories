@@ -11,7 +11,8 @@ import {
 } from "react";
 import { playScore, type Score } from "@/lib/music";
 import { roomBackdrop } from "@/lib/backdrop";
-import { templateFor, type OccasionId } from "@/lib/templates";
+import { useT } from "@/lib/i18n";
+import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
 import type { Message, Room } from "@/lib/types";
 import {
@@ -29,12 +30,6 @@ const MESSAGE_MS_PER_CHAR = 25;
 const MESSAGE_MAX_MS = 9000;
 // A video scene ends when the clip ends; this cap keeps a long clip from stalling the film.
 const VIDEO_MAX_MS = 30000;
-
-const DEDICATIONS: Record<OccasionId, string> = {
-  birthday: "Happy birthday.",
-  wedding: "Here's to the two of you.",
-  farewell: "Wherever you go next.",
-};
 
 type Scene =
   | { kind: "title"; ms: number }
@@ -80,6 +75,8 @@ export function Premiere({
   messages: Message[];
 }) {
   const template = templateFor(room.occasion);
+  const { t } = useT();
+  const copy = t.occasions[room.occasion];
   const scenes = useMemo(() => buildScenes(messages), [messages]);
   const authorCount = useMemo(
     () => new Set(messages.map((m) => m.author_name.trim().toLowerCase())).size,
@@ -156,7 +153,7 @@ export function Premiere({
       {phase === "poster" && (
         <Poster
           honoree={room.honoree}
-          dedication={DEDICATIONS[room.occasion]}
+          dedication={copy.dedication}
           authorCount={authorCount}
           photo={roomBackdrop(room)}
           onPlay={play}
@@ -172,8 +169,8 @@ export function Premiere({
         >
           {scene.kind === "title" && (
             <TitleScene
-              template={template.titleLine(room.honoree)}
-              label={template.label}
+              template={copy.titleLine(room.honoree)}
+              label={copy.label}
               photo={roomBackdrop(room)}
             />
           )}
@@ -192,20 +189,20 @@ export function Premiere({
 
       {phase === "ended" && (
         <div className="relative z-40 flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-          <p className="anim-rise font-serif text-5xl italic">The end.</p>
+          <p className="anim-rise font-serif text-5xl italic">{t.premiere.end}</p>
           <div className="flex w-full max-w-xs flex-col gap-3">
             <PremiereShareButton path={filmPath} honoree={room.honoree} />
             <button
               onClick={play}
               className="min-h-12 rounded-full border-2 border-glow/50 px-6 font-semibold"
             >
-              Watch again
+              {t.premiere.again}
             </button>
             <Link
               href="/"
               className="flex min-h-12 items-center justify-center rounded-full px-6 font-semibold underline underline-offset-4"
             >
-              Make one for someone
+              {t.premiere.makeOne}
             </Link>
           </div>
         </div>
@@ -218,13 +215,13 @@ export function Premiere({
               onClick={togglePause}
               className="min-h-11 rounded-full bg-black/60 px-5 text-sm font-semibold backdrop-blur"
             >
-              {isPaused ? "Resume" : "Pause"}
+              {isPaused ? t.premiere.resume : t.premiere.pause}
             </button>
             <button
               onClick={play}
               className="min-h-11 rounded-full bg-black/60 px-5 text-sm font-semibold backdrop-blur"
             >
-              Replay
+              {t.premiere.replay}
             </button>
           </div>
           <div

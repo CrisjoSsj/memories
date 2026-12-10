@@ -2,10 +2,7 @@ export type OccasionId = "birthday" | "wedding" | "farewell";
 
 export type Template = {
   id: OccasionId;
-  label: string;
   photo: string;
-  titleLine: (honoree: string) => string;
-  prompt: (honoree: string) => string;
   colors: {
     paper: string;
     ink: string;
@@ -25,9 +22,6 @@ export const TEMPLATES: Record<OccasionId, Template> = {
   birthday: {
     id: "birthday",
     photo: "/templates/birthday.jpg",
-    label: "Birthday",
-    titleLine: (h) => `Happy birthday, ${h}`,
-    prompt: (h) => `Leave ${h} a birthday message`,
     colors: {
       paper: "#FFF4EC",
       ink: "#3A1A12",
@@ -50,9 +44,6 @@ export const TEMPLATES: Record<OccasionId, Template> = {
   wedding: {
     id: "wedding",
     photo: "/templates/wedding.jpg",
-    label: "Wedding",
-    titleLine: (h) => `To ${h}, with love`,
-    prompt: (h) => `Leave ${h} your wishes`,
     colors: {
       paper: "#FAF6EF",
       ink: "#2E2A24",
@@ -75,9 +66,6 @@ export const TEMPLATES: Record<OccasionId, Template> = {
   farewell: {
     id: "farewell",
     photo: "/templates/farewell.jpg",
-    label: "Farewell",
-    titleLine: (h) => `Until next time, ${h}`,
-    prompt: (h) => `Say goodbye to ${h}`,
     colors: {
       paper: "#EEF1F6",
       ink: "#1C2533",

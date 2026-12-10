@@ -6,7 +6,9 @@ import { BrandLockup } from "@/components/BrandMark";
 import { HostAccountMenu } from "@/components/HostAccountMenu";
 import { HostAuthSheet } from "@/components/HostAuthSheet";
 import { FilmCard, type FilmRow } from "@/components/HostFilmCard";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { useHostSession } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 
 type FilmsState =
@@ -20,6 +22,7 @@ export default function FilmsPage() {
   const session = useHostSession();
   const [state, setState] = useState<FilmsState>({ status: "loading" });
   const isHost = session.status === "host";
+  const { t } = useT();
 
   useEffect(() => {
     if (!isHost) return;
@@ -46,19 +49,22 @@ export default function FilmsPage() {
     <main className="min-h-dvh flex-1 bg-film text-white">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
         <div className="flex min-h-11 items-center justify-between gap-3">
-          <Link href="/" aria-label="Memories home" className="rounded-full">
+          <Link href="/" aria-label={t.create.home} className="rounded-full">
             <BrandLockup size={28} className="text-2xl text-white" />
           </Link>
-          {session.status === "host" && (
-            <HostAccountMenu email={session.email} />
-          )}
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            {session.status === "host" && (
+              <HostAccountMenu email={session.email} />
+            )}
+          </div>
         </div>
 
         {session.status === "loading" && <SkeletonList />}
 
         {session.status === "guest" && (
           <div className="mx-auto flex w-full max-w-md flex-col gap-4">
-            <h1 className="font-serif text-4xl">Sign in to see your films</h1>
+            <h1 className="font-serif text-4xl">{t.films.signInTitle}</h1>
             <div className="text-ink">
               <HostAuthSheet />
             </div>
@@ -69,9 +75,9 @@ export default function FilmsPage() {
           <>
             <header className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="font-serif text-5xl leading-none">Your films</h1>
+                <h1 className="font-serif text-5xl leading-none">{t.films.title}</h1>
                 <p className="mt-2 text-[17px] text-white/70">
-                  Every room you opened, collecting or already premiered.
+                  {t.films.subtitle}
                 </p>
               </div>
               <Link
@@ -81,7 +87,7 @@ export default function FilmsPage() {
                 <span aria-hidden="true" className="text-xl leading-none">
                   +
                 </span>
-                New film
+                {t.films.newFilm}
               </Link>
             </header>
 
@@ -91,8 +97,7 @@ export default function FilmsPage() {
                 role="alert"
                 className="rounded-2xl bg-white/10 px-5 py-4 text-[16px]"
               >
-                We couldn&apos;t load your films. Check your connection and
-                refresh.
+                {t.films.loadError}
               </p>
             )}
             {state.status === "ready" && state.films.length === 0 && (
@@ -115,10 +120,11 @@ export default function FilmsPage() {
 }
 
 function SkeletonList() {
+  const { t } = useT();
   return (
     <ul
       aria-busy="true"
-      aria-label="Loading your films"
+      aria-label={t.films.loading}
       className="grid gap-4 sm:grid-cols-2"
     >
       {Array.from({ length: SKELETON_CARDS }, (_, i) => (
@@ -132,17 +138,18 @@ function SkeletonList() {
 }
 
 function EmptyState() {
+  const { t } = useT();
   return (
     <div className="flex flex-col items-center gap-4 rounded-[28px] border border-dashed border-white/20 px-6 py-14 text-center">
-      <p className="font-serif text-3xl">No films yet</p>
+      <p className="font-serif text-3xl">{t.films.emptyTitle}</p>
       <p className="max-w-xs text-[16px] text-white/70">
-        Open a room for someone you love and share the link with everyone.
+        {t.films.emptyBody}
       </p>
       <Link
         href="/"
         className="flex min-h-12 items-center rounded-full bg-white px-6 text-[17px] font-bold text-film"
       >
-        Start a film
+        {t.films.start}
       </Link>
     </div>
   );

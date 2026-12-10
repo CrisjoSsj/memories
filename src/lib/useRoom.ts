@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { errorKeyOf, type ErrorKey } from "./errors";
 import { getRoom } from "./rooms";
 import type { Room } from "./types";
 
 type RoomState =
   | { status: "loading" }
   | { status: "missing" }
-  | { status: "error"; message: string }
+  | { status: "error"; errorKey: ErrorKey }
   | { status: "ready"; room: Room };
 
 export function useRoom(code: string) {
@@ -21,8 +22,8 @@ export function useRoom(code: string) {
         setState(room ? { status: "ready", room } : { status: "missing" });
       })
       .catch(
-        (err: Error) =>
-          isActive && setState({ status: "error", message: err.message }),
+        (err: unknown) =>
+          isActive && setState({ status: "error", errorKey: errorKeyOf(err) }),
       );
     return () => {
       isActive = false;

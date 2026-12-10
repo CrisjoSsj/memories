@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { MIN_PASSWORD_LENGTH, signIn, signUp } from "@/lib/auth";
+import { errorKeyOf, type ErrorKey } from "@/lib/errors";
+import { useT } from "@/lib/i18n";
 
 type Mode = "signup" | "signin";
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: "signup", label: "Create account" },
-  { id: "signin", label: "Sign in" },
-];
+const MODES: Mode[] = ["signup", "signin"];
 
 export function HostAuthSheet() {
   const [mode, setMode] = useState<Mode>("signup");
@@ -16,7 +15,8 @@ export function HostAuthSheet() {
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const { t } = useT();
   const isSignUp = mode === "signup";
 
   async function handleSubmit() {
@@ -25,9 +25,7 @@ export function HostAuthSheet() {
     try {
       await (isSignUp ? signUp(email, password) : signIn(email, password));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong. Try again.",
-      );
+      setError(errorKeyOf(err));
       setIsWorking(false);
     }
   }
@@ -44,16 +42,15 @@ export function HostAuthSheet() {
       className="sheet-rise flex flex-col gap-5 rounded-t-[28px] bg-paper/92 px-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:rounded-[28px] sm:pb-6"
     >
       <div>
-        <p className="text-[17px] font-semibold">Host your film</p>
+        <p className="text-[17px] font-semibold">{t.auth.title}</p>
         <p className="mt-1 text-[15px] text-ink/70">
-          Guests don&apos;t need an account. You only need one to manage your
-          rooms.
+          {t.auth.subtitle}
         </p>
       </div>
 
       <div
         role="radiogroup"
-        aria-label="Account"
+        aria-label={t.auth.modeLabel}
         className="relative grid grid-cols-2 rounded-full bg-ink/8 p-1"
       >
         <span
@@ -62,29 +59,29 @@ export function HostAuthSheet() {
           style={{ transform: `translateX(${isSignUp ? 0 : 100}%)` }}
         />
         {MODES.map((option) => {
-          const isSelected = option.id === mode;
+          const isSelected = option === mode;
           return (
             <button
-              key={option.id}
+              key={option}
               type="button"
               role="radio"
               aria-checked={isSelected}
               onClick={() => {
-                setMode(option.id);
+                setMode(option);
                 setError(null);
               }}
               className={`relative z-10 min-h-11 rounded-full text-[15px] transition-colors ${
                 isSelected ? "font-semibold text-ink" : "text-ink/65"
               }`}
             >
-              {option.label}
+              {t.auth[option]}
             </button>
           );
         })}
       </div>
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-semibold">Email</span>
+        <span className="text-sm font-semibold">{t.auth.email}</span>
         <input
           type="email"
           required
@@ -97,7 +94,7 @@ export function HostAuthSheet() {
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-semibold">Password</span>
+        <span className="text-sm font-semibold">{t.auth.password}</span>
         <div className="relative">
           <input
             type={isPasswordVisible ? "text" : "password"}
@@ -115,11 +112,11 @@ export function HostAuthSheet() {
             aria-pressed={isPasswordVisible}
             className="absolute inset-y-1 right-1 min-w-16 rounded-xl px-3 text-[15px] font-semibold text-accent"
           >
-            {isPasswordVisible ? "Hide" : "Show"}
+            {isPasswordVisible ? t.auth.hide : t.auth.show}
           </button>
         </div>
         <span id="password-hint" className="text-[13px] text-ink/60">
-          At least {MIN_PASSWORD_LENGTH} characters.
+          {t.auth.hint(MIN_PASSWORD_LENGTH)}
         </span>
       </label>
 
@@ -128,7 +125,7 @@ export function HostAuthSheet() {
           role="alert"
           className="rounded-2xl bg-red-50 px-4 py-3 text-[15px] text-red-800"
         >
-          {error}
+          {t.errors[error]}
         </p>
       )}
 
@@ -139,7 +136,7 @@ export function HostAuthSheet() {
         }
         className="min-h-14 rounded-full bg-accent text-[19px] font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition active:scale-[0.98] disabled:opacity-45 motion-reduce:transition-none"
       >
-        {isWorking ? "One moment…" : isSignUp ? "Create account" : "Sign in"}
+        {isWorking ? t.auth.working : isSignUp ? t.auth.signup : t.auth.signin}
       </button>
     </form>
   );

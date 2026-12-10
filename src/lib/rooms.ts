@@ -1,3 +1,4 @@
+import { AppError, type ErrorKey } from "./errors";
 import { ensureUserId, supabase } from "./supabase";
 import type { OccasionId } from "./templates";
 import type { Message, Room } from "./types";
@@ -26,7 +27,7 @@ export async function createRoom(
     const { error } = await supabase()
       .storage.from("photos")
       .upload(coverPath, cover, { contentType: "image/jpeg" });
-    if (error) throw new Error("Their photo didn't upload. Try again or continue without it.");
+    if (error) throw new AppError("coverUpload");
   }
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
     const { data, error } = await supabase()
@@ -37,7 +38,7 @@ export async function createRoom(
     if (!error) return data as Room;
     if (error.code !== UNIQUE_VIOLATION) break;
   }
-  throw new Error("We couldn't create the room. Please try again.");
+  throw new AppError("createRoom");
 }
 
 export async function getRoom(code: string): Promise<Room | null> {
@@ -45,7 +46,7 @@ export async function getRoom(code: string): Promise<Room | null> {
     p_code: code,
   });
   if (error)
-    throw new Error("We couldn't open this room. Check your connection.");
+    throw new AppError("openRoom");
   return ((data as Room[] | null) ?? [])[0] ?? null;
 }
 
@@ -55,7 +56,7 @@ export async function listMessages(roomId: string): Promise<Message[]> {
     .select()
     .eq("room_id", roomId)
     .order("created_at", { ascending: true });
-  if (error) throw new Error("We couldn't load the messages. Please refresh.");
+  if (error) throw new AppError("loadMessages");
   return data as Message[];
 }
 
@@ -64,7 +65,7 @@ export async function closeRoom(roomId: string): Promise<void> {
     .from("rooms")
     .update({ status: "closed", closed_at: new Date().toISOString() })
     .eq("id", roomId);
-  if (error) throw new Error("We couldn't close the room. Please try again.");
+  if (error) throw new AppError("closeRoom");
 }
 
 const VIDEO_EXTENSIONS: Record<string, string> = {
@@ -73,11 +74,11 @@ const VIDEO_EXTENSIONS: Record<string, string> = {
   "video/quicktime": "mov",
 };
 
-async function uploadMedia(path: string, file: Blob, contentType: string, failure: string) {
+async function uploadMedia(path: string, file: Blob, contentType: string, failure: ErrorKey) {
   const { error } = await supabase()
     .storage.from("photos")
     .upload(path, file, { contentType });
-  if (error) throw new Error(failure);
+  if (error) throw new AppError(failure);
 }
 
 export async function postMessage(input: {
@@ -96,7 +97,7 @@ export async function postMessage(input: {
       photoPath,
       input.photo,
       "image/jpeg",
-      "Your photo didn't upload. Try again or send without it.",
+      "photoUpload",
     );
   }
   if (input.video) {
@@ -107,7 +108,7 @@ export async function postMessage(input: {
       videoPath,
       input.video,
       contentType,
-      "Your video didn't upload. Check your connection and try again.",
+      "videoUpload",
     );
   }
   const { error } = await supabase().from("messages").insert({
@@ -118,7 +119,5 @@ export async function postMessage(input: {
     video_path: videoPath,
   });
   if (error)
-    throw new Error(
-      "This room may be closed, or the connection dropped. Try again.",
-    );
+    throw new AppError("postMessage");
 }

@@ -2,6 +2,7 @@
 
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 const COPIED_RESET_MS = 2000;
 
@@ -15,6 +16,7 @@ export function HostShare({
   qrColor: string;
 }) {
   const [hasCopied, setHasCopied] = useState(false);
+  const { t } = useT();
   const canShare = typeof navigator !== "undefined" && "share" in navigator;
 
   async function handleCopy() {
@@ -30,8 +32,8 @@ export function HostShare({
   async function handleShare() {
     try {
       await navigator.share({
-        title: `A film for ${honoree}`,
-        text: `Leave ${honoree} a message for the film`,
+        title: t.share.inviteTitle(honoree),
+        text: t.share.inviteText(honoree),
         url: shareUrl,
       });
     } catch {
@@ -46,16 +48,16 @@ export function HostShare({
           <QRCodeSVG value={shareUrl} size={132} fgColor={qrColor} />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-base font-semibold">Scan to join</p>
+          <p className="text-base font-semibold">{t.share.scan}</p>
           <p className="text-sm leading-snug opacity-70">
-            Anyone with the link can leave a message and a photo. No sign-up.
+            {t.share.scanBody}
           </p>
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="share-link" className="text-sm font-semibold">
-          Share link
+          {t.share.linkLabel}
         </label>
         <input
           id="share-link"
@@ -69,17 +71,17 @@ export function HostShare({
             onClick={handleCopy}
             className="min-h-12 rounded-2xl border border-ink/15 bg-white font-semibold transition active:scale-[0.98]"
           >
-            {hasCopied ? "Copied" : "Copy link"}
+            {hasCopied ? t.share.copied : t.share.copy}
           </button>
           <button
             onClick={canShare ? handleShare : handleCopy}
             className="min-h-12 rounded-2xl bg-ink font-semibold text-paper transition active:scale-[0.98]"
           >
-            Share
+            {t.share.share}
           </button>
         </div>
         <p className="sr-only" aria-live="polite">
-          {hasCopied ? "Link copied" : ""}
+          {hasCopied ? t.share.linkCopied : ""}
         </p>
       </div>
     </div>

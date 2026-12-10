@@ -9,6 +9,8 @@ import { HostMessageList } from "@/components/HostMessageList";
 import { HostShare } from "@/components/HostShare";
 import { closeRoom, listMessages } from "@/lib/rooms";
 import { useHostSession } from "@/lib/auth";
+import { errorKeyOf, type ErrorKey } from "@/lib/errors";
+import { useT } from "@/lib/i18n";
 import { ensureUserId, supabase } from "@/lib/supabase";
 import { templateFor } from "@/lib/templates";
 import { themeStyle } from "@/lib/theme";
@@ -24,7 +26,8 @@ export default function HostPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const { t } = useT();
 
   const room = state.status === "ready" ? state.room : null;
   const isHost = room !== null && room.owner_id === userId;
@@ -39,7 +42,7 @@ export default function HostPage() {
     if (!room || !isHost) return;
     listMessages(room.id)
       .then(setMessages)
-      .catch((err: Error) => setError(err.message));
+      .catch((err: unknown) => setError(errorKeyOf(err)));
     const channel = supabase()
       .channel(`room-${room.id}`)
       .on(
@@ -63,19 +66,23 @@ export default function HostPage() {
     };
   }, [room, isHost]);
 
-  if (state.status === "loading") return <Centered title="Opening the room…" />;
+  if (state.status === "loading") return <Centered title={t.states.openingRoom} />;
   if (state.status === "error")
-    return <Centered title="Connection trouble">{state.message}</Centered>;
-  if (!room) return <Centered title="This room doesn't exist" />;
+    return (
+      <Centered title={t.states.connectionTrouble}>
+        {t.errors[state.errorKey]}
+      </Centered>
+    );
+  if (!room) return <Centered title={t.states.roomMissing} />;
   if (userId && !isHost) {
     return (
-      <Centered title="Only the host can manage this room">
+      <Centered title={t.host.notHost}>
         <Link className="underline" href={`/r/${code}`}>
-          Leave your message instead
+          {t.host.leaveInstead}
         </Link>
         {session.status === "guest" && (
           <Link className="font-semibold underline" href="/">
-            Sign in as the host
+            {t.host.signInHost}
           </Link>
         )}
       </Centered>
@@ -83,6 +90,7 @@ export default function HostPage() {
   }
 
   const template = templateFor(room.occasion);
+  const copy = t.occasions[room.occasion];
   const shareUrl =
     typeof window === "undefined"
       ? ""
@@ -95,19 +103,19 @@ export default function HostPage() {
       await closeRoom(room.id);
       router.push(`/p/${room.code}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Try again.");
+      setError(errorKeyOf(err));
       setIsClosing(false);
     }
   }
 
   if (room.status === "closed") {
     return (
-      <Centered title="The film is ready">
+      <Centered title={t.host.ready}>
         <Link
           href={`/p/${room.code}`}
           className="rounded-full bg-ink px-6 py-3 font-semibold text-paper"
         >
-          Watch the premiere
+          {t.host.watchPremiere}
         </Link>
       </Centered>
     );
@@ -129,14 +137,14 @@ export default function HostPage() {
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <path d="M10 3L5 8l5 5" />
             </svg>
-            My films
+            {t.account.myFilms}
           </Link>
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 pb-10 text-white md:p-8">
             <p className="text-sm font-medium text-white/80">
-              {template.label} · you&apos;re hosting
+              {t.host.hosting(copy.label)}
             </p>
             <h1 className="font-serif text-[2.6rem] leading-[1.05] md:text-6xl">
-              {template.titleLine(room.honoree)}
+              {copy.titleLine(room.honoree)}
             </h1>
           </div>
         </header>
@@ -151,14 +159,14 @@ export default function HostPage() {
           <section aria-labelledby="arriving" className="flex flex-col gap-3">
             <div className="flex items-end justify-between">
               <h2 id="arriving" className="font-serif text-3xl">
-                Arriving now
+                {t.host.arriving}
               </h2>
               <p aria-live="polite" className="flex items-baseline gap-1.5">
                 <span key={count} className="anim-rise inline-block text-3xl font-semibold tabular-nums text-accent">
                   {count}
                 </span>
                 <span className="text-sm opacity-70">
-                  {count === 1 ? "message" : "messages"}
+                  {t.host.messagesWord(count)}
                 </span>
               </p>
             </div>
@@ -167,7 +175,7 @@ export default function HostPage() {
 
           {error && (
             <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-red-800">
-              {error}
+              {t.errors[error]}
             </p>
           )}
         </div>
@@ -177,7 +185,7 @@ export default function HostPage() {
         {isConfirming ? (
           <div className="flex flex-col gap-3 rounded-3xl bg-film p-4 text-glow md:ml-auto md:max-w-[calc(50%-1.25rem)]">
             <p className="text-[15px] leading-snug">
-              Closing locks the link. Nobody else can add a message after this.
+              {t.host.closeWarning}
             </p>
             <div className="flex gap-2">
               <button
@@ -185,13 +193,13 @@ export default function HostPage() {
                 disabled={isClosing}
                 className="min-h-12 flex-1 rounded-full bg-accent font-semibold text-white disabled:opacity-50"
               >
-                {isClosing ? "Rolling the film…" : "Close and premiere"}
+                {isClosing ? t.host.closing : t.host.closeConfirm}
               </button>
               <button
                 onClick={() => setIsConfirming(false)}
                 className="min-h-12 rounded-full px-5 font-medium underline"
               >
-                Not yet
+                {t.host.notYet}
               </button>
             </div>
           </div>
@@ -201,7 +209,7 @@ export default function HostPage() {
             disabled={count === 0}
             className="flex min-h-14 w-full items-center justify-center rounded-full bg-ink text-lg font-semibold text-paper shadow-[0_12px_30px_rgba(0,0,0,0.25)] transition active:scale-[0.99] disabled:opacity-40 md:ml-auto md:max-w-[calc(50%-1.25rem)]"
           >
-            {count === 0 ? "Waiting for the first message" : "Close the room and premiere"}
+            {count === 0 ? t.host.waiting : t.host.closeCta}
           </button>
         )}
       </div>

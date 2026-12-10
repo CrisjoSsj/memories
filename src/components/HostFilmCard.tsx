@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { roomBackdrop } from "@/lib/backdrop";
-import { templateFor } from "@/lib/templates";
+import { useT, type Locale } from "@/lib/i18n";
 import type { Room } from "@/lib/types";
 
 export type FilmRow = Room & { messages: { count: number }[] };
@@ -9,17 +11,17 @@ const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-function relativeTime(iso: string): string {
+function relativeTime(iso: string, locale: Locale): string {
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const elapsed = Date.now() - new Date(iso).getTime();
-  if (elapsed < MINUTE_MS) return "just now";
-  if (elapsed < HOUR_MS) return `${Math.floor(elapsed / MINUTE_MS)} min ago`;
-  if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)} h ago`;
-  const days = Math.floor(elapsed / DAY_MS);
-  return days === 1 ? "yesterday" : `${days} days ago`;
+  if (elapsed < MINUTE_MS) return format.format(0, "second");
+  if (elapsed < HOUR_MS) return format.format(-Math.floor(elapsed / MINUTE_MS), "minute");
+  if (elapsed < DAY_MS) return format.format(-Math.floor(elapsed / HOUR_MS), "hour");
+  return format.format(-Math.floor(elapsed / DAY_MS), "day");
 }
 
 export function FilmCard({ film }: { film: FilmRow }) {
-  const template = templateFor(film.occasion);
+  const { t, locale } = useT();
   const count = film.messages[0]?.count ?? 0;
   const isPremiered = film.status === "closed";
   const href = isPremiered ? `/p/${film.code}` : `/h/${film.code}`;
@@ -44,20 +46,20 @@ export function FilmCard({ film }: { film: FilmRow }) {
             : "bg-black/40 text-white ring-1 ring-white/30"
         }`}
       >
-        {isPremiered ? "Premiered" : "Collecting"}
+        {isPremiered ? t.films.premiered : t.films.collecting}
       </span>
 
       <div className="relative flex flex-col gap-1 p-5">
         <p className="text-[13px] font-medium text-white/75">
-          {template.label} · {relativeTime(film.created_at)}
+          {t.occasions[film.occasion].label} · {relativeTime(film.created_at, locale)}
         </p>
         <p className="font-serif text-3xl leading-tight">{film.honoree}</p>
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="text-[15px] text-white/85 tabular-nums">
-            {count} {count === 1 ? "message" : "messages"}
+            {t.films.messages(count)}
           </p>
           <span className="flex min-h-11 items-center rounded-full bg-white px-4 text-[15px] font-bold text-film">
-            {isPremiered ? "Watch" : "Open room"}
+            {isPremiered ? t.films.watch : t.films.openRoom}
           </span>
         </div>
       </div>

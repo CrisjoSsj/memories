@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
 import { OCCASIONS, type OccasionId } from "@/lib/templates";
 
 type Props = {
@@ -6,11 +9,12 @@ type Props = {
 };
 
 export function CreateOccasionPicker({ value, onChange }: Props) {
+  const { t } = useT();
   const index = OCCASIONS.findIndex((o) => o.id === value);
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">
-        What are we celebrating?
+        {t.create.occasionLegend}
       </legend>
       <div className="relative grid grid-cols-3 rounded-full bg-ink/8 p-1">
         <span
@@ -35,7 +39,7 @@ export function CreateOccasionPicker({ value, onChange }: Props) {
                 onChange={() => onChange(option.id)}
                 className="sr-only"
               />
-              {option.label}
+              {t.occasions[option.id].label}
             </label>
           );
         })}

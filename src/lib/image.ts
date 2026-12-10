@@ -1,3 +1,5 @@
+import { AppError } from "./errors";
+
 // Phone photos are shrunk before upload so they go through on slow event wifi.
 const MAX_SIDE_PX = 1600;
 const JPEG_QUALITY = 0.82;
@@ -18,7 +20,7 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
       (blob) =>
         blob
           ? resolve(blob)
-          : reject(new Error("We couldn't read that photo.")),
+          : reject(new AppError("photoRead")),
       "image/jpeg",
       JPEG_QUALITY,
     ),

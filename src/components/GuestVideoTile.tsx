@@ -1,9 +1,14 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
+
 type Props = {
   previewUrl: string | null;
   onPick: (file: File | null) => void;
 };
 
 export function GuestVideoTile({ previewUrl, onPick }: Props) {
+  const { t } = useT();
   if (previewUrl) {
     return (
       <div className="relative overflow-hidden rounded-2xl bg-black">
@@ -12,7 +17,7 @@ export function GuestVideoTile({ previewUrl, onPick }: Props) {
           muted
           playsInline
           controls
-          aria-label="Your recorded video"
+          aria-label={t.guest.videoAlt}
           className="aspect-[3/4] max-h-[50vh] w-full object-cover"
         />
         <button
@@ -20,7 +25,7 @@ export function GuestVideoTile({ previewUrl, onPick }: Props) {
           onClick={() => onPick(null)}
           className="absolute top-2 right-2 min-h-11 rounded-full bg-black/60 px-4 text-[15px] font-semibold text-white backdrop-blur"
         >
-          Remove
+          {t.guest.remove}
         </button>
       </div>
     );
@@ -44,9 +49,9 @@ export function GuestVideoTile({ previewUrl, onPick }: Props) {
         </svg>
       </span>
       <span className="flex flex-col">
-        <span className="text-[18px] font-bold">Record a video</span>
+        <span className="text-[18px] font-bold">{t.guest.record}</span>
         <span className="text-[15px] text-white/85">
-          Up to 30 seconds · or pick one from your phone
+          {t.guest.recordHint}
         </span>
       </span>
       <input
